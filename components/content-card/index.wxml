@@ -1,0 +1,9 @@
+<view class="content-card {{compact ? 'compact-card' : ''}}" bindtap="open" hover-class="pressed">
+ <image wx:if="{{item.images.length}}" class="card-image" src="{{item.images[0]}}" mode="aspectFill"/><view wx:else class="card-image image-placeholder">{{type === 'experts' ? '专家' : '天冬'}}</view>
+ <view class="card-body"><view class="row"><text class="tag" wx:if="{{item.category || item.status || item.title}}">{{item.category || item.status || item.title}}</text><text wx:if="{{type === 'products'}}" class="muted tiny">{{item.origin}}</text></view>
+ <view class="card-title">{{item.name}}</view>
+ <view wx:if="{{type === 'products'}}" class="price">¥{{item.priceLabel}}<text class="unit"> / 公斤起</text></view>
+ <view wx:elif="{{type === 'lands'}}"><text class="price">{{item.area}}<text class="unit">亩</text></text><text class="muted tiny"> · {{item.price}} 元/亩/年</text></view>
+ <view wx:elif="{{type === 'experts'}}" class="muted">{{item.specialty}}</view>
+ <view wx:else class="muted tiny">{{item.summary || item.date}}</view></view>
+</view>

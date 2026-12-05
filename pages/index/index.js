@@ -1,49 +1,10 @@
-// index.js
-const defaultAvatarUrl = 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'
-
+const api = require('../../services/index')
+const { run, go } = require('../../utils/ui')
 Page({
-  data: {
-    motto: 'Hello World',
-    userInfo: {
-      avatarUrl: defaultAvatarUrl,
-      nickName: '',
-    },
-    hasUserInfo: false,
-    canIUseGetUserProfile: wx.canIUse('getUserProfile'),
-    canIUseNicknameComp: wx.canIUse('input.type.nickname'),
-  },
-  bindViewTap() {
-    wx.navigateTo({
-      url: '../logs/logs'
-    })
-  },
-  onChooseAvatar(e) {
-    const { avatarUrl } = e.detail
-    const { nickName } = this.data.userInfo
-    this.setData({
-      "userInfo.avatarUrl": avatarUrl,
-      hasUserInfo: nickName && avatarUrl && avatarUrl !== defaultAvatarUrl,
-    })
-  },
-  onInputChange(e) {
-    const nickName = e.detail.value
-    const { avatarUrl } = this.data.userInfo
-    this.setData({
-      "userInfo.nickName": nickName,
-      hasUserInfo: nickName && avatarUrl && avatarUrl !== defaultAvatarUrl,
-    })
-  },
-  getUserProfile(e) {
-    // 推荐使用wx.getUserProfile获取用户信息，开发者每次通过该接口获取用户个人信息均需用户确认，开发者妥善保管用户快速填写的头像昵称，避免重复弹窗
-    wx.getUserProfile({
-      desc: '展示用户信息', // 声明获取用户个人信息后的用途，后续会展示在弹窗中，请谨慎填写
-      success: (res) => {
-        console.log(res)
-        this.setData({
-          userInfo: res.userInfo,
-          hasUserInfo: true
-        })
-      }
-    })
-  },
+ data: { loading: false, error: '', products: [], articles: [], entries: [ {name:'卖天冬',icon:'sell',url:'/pages/sales/index'},{name:'买天冬',icon:'bag',url:'/pages/catalog/index?type=products'},{name:'找天冬地',icon:'land',url:'/pages/catalog/index?type=lands'},{name:'病虫智诊',icon:'scan',url:'/pages/diagnosis/index'},{name:'专家咨询',icon:'expert',url:'/pages/catalog/index?type=experts'} ] },
+ onShow() { this.load() },
+ load() { return run(this, async () => { const [products, articles] = await Promise.all([api.list('products'),api.list('articles')]); this.setData({ products: products.map(p=>Object.assign(p,{priceLabel:Math.min(...p.specs.map(s=>Number(s.price))).toFixed(2)})), articles: articles.slice(0,2) }) }) },
+ navigate(e) { go(e.currentTarget.dataset.url) },
+ open(e) { go('/pages/detail/index?type='+e.detail.type+'&id='+e.detail.id) },
+ search() { go('/pages/search/index') }
 })

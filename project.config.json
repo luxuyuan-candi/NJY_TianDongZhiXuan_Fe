@@ -2,7 +2,40 @@
   "compileType": "miniprogram",
   "libVersion": "trial",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": "artifacts"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      },
+      {
+        "type": "file",
+        "value": "package.json"
+      },
+      {
+        "type": "file",
+        "value": "pnpm-lock.yaml"
+      },
+      {
+        "type": "file",
+        "value": "pnpm-workspace.yaml"
+      }
+    ],
     "include": []
   },
   "setting": {
@@ -37,5 +70,6 @@
     "tabSize": 2
   },
   "appid": "wx4eb96faa6d110e4c",
-  "simulatorPluginLibVersion": {}
+  "simulatorPluginLibVersion": {},
+  "projectname": "天冬智选"
 }

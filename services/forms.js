@@ -1,0 +1,10 @@
+const field=(key,label,type='text',required=true,options=[])=>({key,label,type,required,options});
+module.exports={
+ sales:{title:'发布出售信息',fields:[field('images','天冬实物图片','images'),field('category','天冬类型','select',true,['鲜天冬','干天冬']),field('name','种植户 / 联系人'),field('phone','联系电话','phone'),field('weight','预计重量（公斤）','number'),field('region','省 / 市 / 区县','region'),field('address','详细地址'),field('price','预售价（元/公斤）','number'),field('supplyDate','预计可供货日期','date')]},
+ products:{title:'商品资料',fields:[field('images','商品图片','images'),field('name','商品名称'),field('category','商品分类','select'),field('origin','产地'),field('status','上架状态','select',true,['上架','下架']),field('description','商品详情','textarea',false),field('parameters','商品参数','textarea',false),field('logistics','物流说明','textarea',false)]},
+ categories:{title:'商品分类',fields:[field('name','分类名称'),field('description','分类说明','textarea',false)]},
+ lands:{title:'土地资料',fields:[field('images','土地图片','images'),field('name','土地名称'),field('region','省 / 市 / 区县','region'),field('address','详细地址'),field('area','面积（亩）','number'),field('type','土地类型','select',true,['租赁','流转']),field('price','年单价（元/亩/年）','number'),field('years','租赁 / 流转年限（年）','number'),field('status','当前状态','select',true,['可咨询','已流转']),field('description','适种说明','textarea',false),field('facilities','配套条件','textarea',false)]},
+ articles:{title:'资讯文章',fields:[field('images','封面图片','images'),field('name','文章标题'),field('summary','摘要','textarea',false),field('body','正文内容','textarea'),field('bodyImages','正文配图','images',false),field('status','发布状态','select',true,['发布','下架'])]},
+ experts:{title:'专家资料',fields:[field('images','专家头像','images',false),field('name','专家姓名'),field('title','职称','text',false),field('specialty','擅长领域'),field('phone','联系电话（与微信至少填写一项）','text',false),field('wechat','微信号（与电话至少填写一项）','text',false),field('description','个人简介','textarea',false)]},
+ service:{title:'客服配置',fields:[field('phone','公司客服电话'),field('wechat','客服微信'),field('hours','服务时间'),field('description','服务说明','textarea',false)]}
+}

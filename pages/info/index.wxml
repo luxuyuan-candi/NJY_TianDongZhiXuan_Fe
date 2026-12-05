@@ -1,0 +1,3 @@
+<view class="page"><view class="eyebrow">ROOTED IN NATURE</view><view class="page-title">天冬智选</view><view class="subtitle">扎根土地，让天冬产业更好连接</view><image src="/assets/hero.png" mode="aspectFill" style="width:100%;height:380rpx;border-radius:24rpx;margin:28rpx 0"/><view class="panel"><view class="section-title">关于我们</view><view class="body-text section">天冬智选围绕天冬种植与产业服务，连接种植户的收购需求、天冬产品展示与土地信息，为产业参与者提供便捷的信息服务。</view><view class="body-text section">从一株天冬的生长，到一份收获的连接，我们关注土地、产品和每一位种植者。</view></view><view class="panel"><view class="section-title">我们的服务</view><view class="body-text section">天冬收购登记 · 产地产品展示
+种植土地信息 · 病虫观察辅助
+专家资料与产业咨询</view></view><button class="btn" bindtap="video">▷ 观看宣传视频</button><view class="notice">当前公司简介、图片和视频为静态演示素材，正式内容后续替换。</view></view>

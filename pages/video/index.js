@@ -1,0 +1,1 @@
+const config=require('../../config');const {toast}=require('../../utils/ui');Page({data:{src:config.video,failed:false},error(){this.setData({failed:true});toast('视频未能播放，请重试')},retry(){this.setData({failed:false})}})

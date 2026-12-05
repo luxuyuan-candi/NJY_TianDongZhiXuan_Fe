@@ -1,0 +1,1 @@
+Page({video(){wx.navigateTo({url:'/pages/video/index'})}})

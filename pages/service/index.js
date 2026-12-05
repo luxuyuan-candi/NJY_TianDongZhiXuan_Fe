@@ -1,0 +1,1 @@
+const api=require('../../services/index');const {run,contact,copy}=require('../../utils/ui');Page({data:{loading:false,error:'',service:null},onShow(){this.load()},load(){return run(this,async()=>this.setData({service:await api.service()}))},call(){contact(this.data.service.phone)},copy(){copy(this.data.service.wechat)}})
