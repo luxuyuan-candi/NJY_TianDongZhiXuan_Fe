@@ -1,0 +1,69 @@
+[
+  {
+    "key": "fresh",
+    "type": "products",
+    "ids": [
+      "p1"
+    ],
+    "fileId": "2a3a617871a54b228149b28465e1b0b2",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/product/2026/12/2a3a617871a54b228149b28465e1b0b2.jpg",
+    "file": "fresh-v2.jpg",
+    "isGeneratedSample": true
+  },
+  {
+    "key": "dry",
+    "type": "products",
+    "ids": [
+      "p2"
+    ],
+    "fileId": "0d23f5984111492cb82d8cb1c64b1cda",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/product/2026/12/0d23f5984111492cb82d8cb1c64b1cda.jpg",
+    "file": "dry-v2.jpg",
+    "isGeneratedSample": true
+  },
+  {
+    "key": "harvest",
+    "type": "products",
+    "ids": [
+      "p3"
+    ],
+    "fileId": "8d2695cb58f242288ad4b7e6eb6a35d8",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/product/2026/12/8d2695cb58f242288ad4b7e6eb6a35d8.jpg",
+    "file": "harvest-v2.jpg",
+    "isGeneratedSample": true
+  },
+  {
+    "key": "intro",
+    "type": "articles",
+    "ids": [
+      "a1"
+    ],
+    "fileId": "0fc157e773a7496f82260b9d5a9a550c",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/article/2026/12/0fc157e773a7496f82260b9d5a9a550c.jpg",
+    "file": "intro-v2.jpg",
+    "isGeneratedSample": true
+  },
+  {
+    "key": "winter",
+    "type": "articles",
+    "ids": [
+      "a2"
+    ],
+    "fileId": "372734cb826e41588e3ec579dd3c4041",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/article/2026/12/372734cb826e41588e3ec579dd3c4041.jpg",
+    "file": "winter-v2.jpg",
+    "isGeneratedSample": true
+  },
+  {
+    "key": "consult",
+    "type": "experts",
+    "ids": [
+      "e1",
+      "e2"
+    ],
+    "fileId": "413ab2806b724836babc7d0365012f81",
+    "url": "https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/expert/2026/12/413ab2806b724836babc7d0365012f81.jpg",
+    "file": "consult-v2.jpg",
+    "isGeneratedSample": true
+  }
+]

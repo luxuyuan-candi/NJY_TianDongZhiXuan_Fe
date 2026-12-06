@@ -1,6 +1,6 @@
 {
   "name": "tiandong-miniapp",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "天冬智选原生微信小程序",
   "scripts": {

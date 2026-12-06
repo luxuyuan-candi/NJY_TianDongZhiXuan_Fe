@@ -1,1 +1,19 @@
-/* Shared design tokens and layouts are defined in app.wxss. */
+.search-page{padding-top:20rpx}
+.search-toolbar{display:flex;align-items:center;gap:16rpx;width:100%}
+.search-field{display:flex;align-items:center;flex:1;min-width:0;height:92rpx;padding:0 22rpx;gap:18rpx;border:1rpx solid #dce8e0;border-radius:22rpx;background:#fff}
+.search-field .search-symbol{width:24rpx;height:24rpx;border-width:2.5rpx;margin-right:4rpx;flex-shrink:0}
+.search-keyword{flex:1;width:0;min-width:0;height:90rpx;min-height:0;font-size:26rpx;line-height:normal;color:#203c33}
+.search-placeholder{color:#83978b;font-size:25rpx}
+.search-toolbar button.search-submit{display:flex;align-items:center;justify-content:center;flex:0 0 112rpx;width:112rpx;height:92rpx;margin:0;padding:0;background:#226e50;color:#fff;border-radius:20rpx;font-size:27rpx;font-weight:600;line-height:1}
+.search-toolbar button.search-clear{display:flex;align-items:center;justify-content:center;flex:0 0 44rpx;width:44rpx;height:80rpx;margin:0 -8rpx 0 0;padding:0;background:transparent;color:#81968a;font-size:35rpx;font-weight:400;line-height:1}
+.search-submit::after,.search-clear::after{border:0}
+.search-toolbar button.search-submit-pressed{background:#1b5d42}
+.search-filters{display:flex;align-items:center;margin:24rpx 0 14rpx;border-bottom:1rpx solid #e1eae4}
+.search-filter{position:relative;flex:1;min-width:0;padding:22rpx 0 26rpx;text-align:center;color:#6a8173;font-size:27rpx;line-height:1.4}
+.search-filter.is-active{font-weight:600;color:#226e50}
+.search-filter.is-active::after{content:"";position:absolute;bottom:-1rpx;left:calc(50% - 17rpx);width:34rpx;height:6rpx;border-radius:4rpx;background:#287553}
+.search-empty{display:flex;flex-direction:column;align-items:center;gap:28rpx;padding:100rpx 20rpx;color:#6a8173;font-size:26rpx;line-height:1.7}
+.search-empty-art{display:flex;align-items:center;justify-content:center;width:128rpx;height:128rpx;border-radius:40rpx;background:#e8f1eb}
+.search-empty-art .search-symbol{width:43rpx;height:43rpx;border-color:#89a992;border-width:4rpx;margin:0 8rpx 8rpx 0}
+.search-empty-art .search-symbol::after{background:#89a992;width:17rpx;height:4rpx;right:-12rpx;bottom:-5rpx}
+.search-page .section-head{margin-top:28rpx}

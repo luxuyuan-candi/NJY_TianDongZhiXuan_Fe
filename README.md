@@ -29,3 +29,5 @@ assets 保存静态宣传插画与短片；商品、土地、资讯、专家和�
 使用经审查的 [Anthropic frontend-design 技能](https://github.com/anthropics/skills/tree/main/skills/frontend-design) 指导视觉改造；本地已安装。插画源码 scripts/brand-assets.js，通过 node scripts/brand-assets.js 可重新生成 assets/botanical.png。不依赖远程字体、组件库或图片服务。
 
 首页新素材由内置 image_gen 生成：assets/hero-generated-v2.jpg，以及 icon-land/scan/expert-generated-v2.png。精确提示词保存在 scripts/imagegen-prompts.json，生成后压缩为本地素材并保留图标 alpha。商品详情与购物车共用 components/quantity-stepper；不再直接输入数量，按 1 公斤加减，以整数百分之一公斤计算并限制起订量/库存，边界按钮禁用。
+
+商品、资讯与咨询样例的新配图原件位于 scripts/generated-samples，已上传独立 MinIO 文件并更新线上样例和本地 mock 种子引用。此目录随 scripts 被排除出小程序代码包，页面通过文件服务公开 URL 加载，避免增加主包体积。新图为生成的演示素材，旧引用备份保存在工作区私密运维目录。

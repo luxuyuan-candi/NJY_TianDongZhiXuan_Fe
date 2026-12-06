@@ -1,1 +1,1 @@
-/* Shared design tokens and layouts are defined in app.wxss. */
+.cart-heading{margin-bottom:14rpx}.cart-heading .page-title{margin:8rpx 0}.cart-heading .continue-shopping{flex-shrink:0;white-space:nowrap}
