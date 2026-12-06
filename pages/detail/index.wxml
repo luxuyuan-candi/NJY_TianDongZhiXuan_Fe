@@ -1,3 +1,4 @@
+<page-meta page-style="{{cartVisible || serviceVisible ? 'overflow:hidden;' : ''}}"/>
 <view class="page {{type === 'products' ? 'bottom-space' : ''}}"><page-state loading="{{loading}}" error="{{error}}" bindretry="load"/><block wx:if="{{item && !loading && !error}}">
  <swiper wx:if="{{item.images.length}}" class="detail-swiper" indicator-dots="{{item.images.length > 1}}"><swiper-item wx:for="{{item.images}}" wx:key="*this"><image class="detail-cover" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="preview"/></swiper-item></swiper>
  <view class="detail-title">{{item.name}}</view><text wx:if="{{item.status || item.category || item.title}}" class="tag">{{item.category || item.status || item.title}}</text>
@@ -6,3 +7,35 @@
  <block wx:elif="{{type === 'experts'}}"><view class="section-title section">{{item.specialty}}</view><view class="body-text section">{{item.description || '暂无个人简介'}}</view><view class="panel section"><view wx:if="{{item.phone}}" class="field-row"><text>联系电话</text><text>{{item.phone}}</text></view><view wx:if="{{item.wechat}}" class="field-row"><text>微信号</text><text>{{item.wechat}}</text></view></view><view class="button-row"><button wx:if="{{item.phone}}" class="btn" bindtap="call">拨打电话</button><button wx:if="{{item.wechat}}" class="btn ghost" bindtap="copy">复制微信号</button></view></block>
  <block wx:else><view class="muted section">天冬智选 · {{item.date}}</view><view class="notice" wx:if="{{item.summary}}">{{item.summary}}</view><view class="body-text section">{{item.body}}</view><image wx:for="{{item.bodyImages}}" wx:key="*this" src="{{item}}" mode="widthFix" style="width:100%;margin-top:24rpx;border-radius:16rpx" data-src="{{item}}" bindtap="preview"/></block>
  </block></view>
+<view wx:if="{{cartVisible}}" class="mini-cart-layer">
+ <view class="mini-cart-mask" bindtap="closeCart" catchtouchmove="stopCartTouch"></view>
+ <view class="mini-cart-sheet" role="dialog" aria-label="购物车">
+  <view class="mini-cart-handle"></view><view class="mini-cart-header"><view><text class="section-title">购物车</text><text wx:if="{{cartRows.length}}" class="mini-cart-count">{{cartRows.length}} 件商品</text></view><button size="mini" class="mini-cart-close" bindtap="closeCart" aria-label="关闭购物车">×</button></view>
+  <view wx:if="{{cartError}}" class="mini-cart-message"><text class="error-inline">{{cartError}}</text><button class="btn ghost small" bindtap="refreshCart" disabled="{{cartLoading}}">重试</button></view>
+  <view wx:elif="{{cartLoading && !cartRows.length}}" class="mini-cart-loading"><view class="spinner"></view><text>正在更新购物车</text></view>
+  <scroll-view wx:elif="{{cartRows.length}}" scroll-y class="mini-cart-scroll" style="height:{{cartRows.length > 2 ? '42vh' : cartRows.length * 280 + 'rpx'}}">
+   <view wx:for="{{cartRows}}" wx:key="id" class="mini-cart-item">
+    <view class="mini-cart-check {{item.checked ? 'checked' : ''}} {{!item.valid ? 'disabled' : ''}}" data-id="{{item.id}}" bindtap="cartToggle" role="checkbox" aria-label="选择{{item.name}}" aria-checked="{{item.checked}}">{{item.checked ? '✓' : ''}}</view>
+    <image src="{{item.image}}" class="mini-cart-image" mode="aspectFill"/>
+    <view class="mini-cart-main"><view class="mini-cart-item-header"><view class="mini-cart-name">{{item.name}}</view><button size="mini" class="mini-cart-remove" data-id="{{item.id}}" bindtap="cartRemove" disabled="{{cartSaving || cartLoading}}" aria-label="删除{{item.name}}">删除</button></view><view class="muted tiny">{{item.specName}}</view><view class="mini-cart-controls"><view class="mini-cart-price">¥{{item.price}}<text class="unit">/公斤</text></view><quantity-stepper id="cart-quantity-{{index}}" class="quantity-control" value="{{item.quantity}}" min="{{item.min}}" max="{{item.stock}}" data-id="{{item.id}}" bindchange="cartQuantity" disabled="{{cartSaving || cartLoading}}"/></view><view wx:if="{{item.reason}}" class="mini-cart-reason">{{item.reason}}</view></view>
+   </view>
+  </scroll-view>
+  <view wx:else class="mini-cart-empty"><image src="/assets/icon-bag.png"/><text>购物车还没有商品</text><button class="btn ghost small" bindtap="closeCart">继续选购</button></view>
+  <view wx:if="{{cartRows.length}}" class="mini-cart-footer"><view><text class="muted tiny">参考合计</text><text class="price"> ¥{{cartTotal}}</text></view><text class="muted tiny">已选 {{cartCount}} 项</text></view>
+ </view>
+</view>
+
+<view wx:if="{{serviceVisible}}" class="mini-cart-layer">
+ <view class="mini-cart-mask" bindtap="closeService" catchtouchmove="stopCartTouch"></view>
+ <view class="mini-cart-sheet service-sheet" role="dialog" aria-label="联系客服">
+  <view class="mini-cart-handle"></view><view class="mini-cart-header"><text class="section-title">联系客服</text><button size="mini" class="mini-cart-close" bindtap="closeService" aria-label="关闭客服">×</button></view>
+  <view wx:if="{{serviceLoading}}" class="mini-cart-loading"><view class="spinner"></view><text>正在加载客服信息</text></view>
+  <view wx:elif="{{serviceError}}" class="mini-cart-message"><text class="error-inline">{{serviceError}}</text><button size="mini" class="btn ghost small" bindtap="refreshService">重试</button></view>
+  <scroll-view wx:elif="{{service}}" class="service-sheet-content" scroll-y>
+   <view class="service-contact-row"><view class="service-contact-info"><text class="muted tiny">客服电话</text><view class="service-contact-value">{{service.phone || '待配置'}}</view></view><button size="mini" class="btn small" bindtap="serviceCall" disabled="{{!service.phone}}">拨打电话</button></view>
+   <view class="service-contact-row"><view class="service-contact-info"><text class="muted tiny">客服微信</text><view class="service-contact-value">{{service.wechat || '待配置'}}</view></view><button size="mini" class="btn ghost small" bindtap="serviceCopy" disabled="{{!service.wechat}}">复制微信号</button></view>
+   <view wx:if="{{service.hours}}" class="service-contact-hours"><text class="muted tiny">服务时间</text><text>{{service.hours}}</text></view>
+   <view wx:if="{{service.description}}" class="service-contact-note">{{service.description}}</view>
+  </scroll-view>
+ </view>
+</view>
