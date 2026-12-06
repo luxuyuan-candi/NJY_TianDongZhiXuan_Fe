@@ -7,8 +7,8 @@ async function run(page, task, key = 'loading') {
   finally { page.setData({ [key]: false }) }
 }
 function go(url) { wx.navigateTo({ url }) }
-function contact(phone) { wx.makePhoneCall({ phoneNumber: phone, fail: () => toast('未拨打电话') }) }
-function copy(value) { wx.setClipboardData({ data: value, fail: () => toast('复制失败，请重试') }) }
+function contact(phone) { if (!phone) return toast('联系电话尚未配置'); wx.makePhoneCall({ phoneNumber: phone, fail: () => toast('未拨打电话') }) }
+function copy(value) { if (!value) return toast('微信号尚未配置'); wx.setClipboardData({ data: value, fail: () => toast('复制失败，请重试') }) }
 function date() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 19).replace('T', ' ') }
 function persistImage(path) {
   if (!path || path.startsWith('/assets/') || !/^(wxfile:|https?:\/\/tmp)/.test(path)) return Promise.resolve(path)
