@@ -1,3 +1,4 @@
 @import "../../styles/common.wxss";
 .btn::after,.media-remove::after{border:0}
 .btn,.media-remove{margin:0;line-height:1.5}
+.media-remove{min-width:0;max-width:48rpx;box-sizing:border-box;line-height:48rpx;text-align:center;z-index:1}
