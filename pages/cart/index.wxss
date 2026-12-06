@@ -1,1 +1,1 @@
-.cart-heading{margin-bottom:14rpx}.cart-heading .page-title{margin:8rpx 0}.cart-heading .continue-shopping{flex-shrink:0;white-space:nowrap}
+.cart-heading{margin-bottom:14rpx}.cart-heading .page-title{margin:8rpx 0}.cart-total-actions{display:flex;align-items:center;justify-content:space-between;gap:18rpx;flex-wrap:wrap;margin-top:22rpx;padding-top:22rpx;border-top:1rpx solid #edf2ee}.cart-total-actions .continue-shopping{flex-shrink:0;white-space:nowrap;margin-left:auto}
