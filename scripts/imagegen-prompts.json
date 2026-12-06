@@ -1,0 +1,26 @@
+{
+  "mode": "built-in image_gen",
+  "requestedModel": "image-2",
+  "assets": [
+    {
+      "file": "assets/hero-generated-v2.jpg",
+      "prompt": "Create a wide landscape photographic hero banner asset for a Chinese Asparagus cochinchinensis (Tian Dong / 天冬) botanical agriculture mini program. Premium natural editorial product photography, clean contemporary herbal brand. Deep forest green background #184D38, left 52 percent is calm uninterrupted negative space for app text added later. On right: a tasteful freshly harvested small bunch of authentic Tian Dong fusiform elongated cream ivory tuberous roots with tapered tips and subtle soil traces, with delicate fine needle-like asparagus cladodes, botanical accuracy, not broad fern leaves, not ginseng, not ginger. Soft side daylight, rich believable material texture, restrained green and ivory palette, refined sculptural composition, subtle natural shadow. Main plant fully inside right half with breathing space, no objects crossing left text area. No text, no letters, no logos, no watermark, no borders, no packaged medicine. Wide 2:1 composition, production-quality background image; visually realistic but illustrative sample material rather than a claim about a real farm."
+    },
+    {
+      "file": "assets/icon-land-generated-v2.png",
+      "prompt": "Create ONE polished small 3D clay illustration icon for a modern natural Chinese herbal agriculture app, softly sculpted matte shapes, forest green #226E50 and pale sage #C9DFCA, a little warm ivory, refined believable material, simple clean silhouette readable at 48px, three-quarter isometric view, soft studio lighting. Subject: a small cultivated square patch of soil with two neat crop rows and one fresh asparagus needle-leaf seedling, symbolizing planting land. Centered object, generous clear padding on all sides. Actual transparent background, no backdrop, no tile, no circle, no border, no letters, no text, no numbers, no watermark. One standalone icon only, not an icon sheet."
+    },
+    {
+      "file": "assets/icon-scan-generated-v2.png",
+      "prompt": "One standalone app icon, polished soft 3D clay style, simple chunky silhouette legible at 48px, centered square composition, generous padding. Subject: a forest-green rounded camera body with ivory lens, with one fresh green leaf emerging next to the lens and two subtle corner scan brackets, indicating taking a plant photo for diagnosis. Restrained forest green #226E50, sage #C9DFCA and ivory, matte material, soft studio lighting, elegant contemporary herbal agriculture brand. Actual transparent background. No surrounding tile or circle, no gradient backdrop, no letters, no words, no cross medical symbol, no watermark. Single object icon, not an interface mockup or icon sheet."
+    },
+    {
+      "file": "assets/icon-expert-generated-v2.png",
+      "prompt": "Create one standalone polished 3D clay app icon for an agricultural expert consultation service in a contemporary Chinese herbal mini app. Subject: two overlapping rounded speech bubbles, one forest green #226E50 in front, one warm ivory behind, three chunky sage dots on front bubble and one small delicate green botanical leaf sprig tucked at the lower corner. Soft matte clay material, elegant simple silhouette legible at 48px, slight three-quarter perspective, studio daylight, same restrained forest-green sage and ivory palette, centered square composition with ample padding. Actual transparent background, no surrounding tile or circle, no flat backdrop, no words, no letters, no watermark, no people, no medical red cross. Only a single icon."
+    },
+    {
+      "file": "assets/profile-background-v2.jpg",
+      "prompt": "A very light pale green botanical background image for the user profile card of a modern Chinese Tian Dong (Asparagus cochinchinensis) herbal agriculture mini program. Wide landscape 3:1 composition. Main background pale mint white #E8F3E8, soft natural paper-like surface with extremely subtle texture. Left 70 percent almost blank and bright, evenly lit, quiet negative space for avatar, dark green username and phone rendered by app later. On far right edge only: delicate airy realistic asparagus needle-like cladodes and a few translucent soft sage botanical shadows, low contrast, softly blurred, graceful and refined. Small subtle ivory Tian Dong tubers at the bottom-right corner, mostly outside the text zone. Contemporary clean natural brand, gentle daylight, restrained and minimal, not a busy pattern, no dark areas, no saturated green. No text, no characters, no logo, no watermark, no buttons, no UI mockup. Background asset only."
+    }
+  ]
+}

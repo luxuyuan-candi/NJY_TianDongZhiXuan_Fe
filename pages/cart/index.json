@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "意向购物车"
+  "navigationBarTitleText": "意向购物车",
+  "usingComponents": {
+    "quantity-stepper": "/components/quantity-stepper/index"
+  }
 }

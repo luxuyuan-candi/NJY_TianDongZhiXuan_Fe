@@ -1,9 +1,8 @@
 <view class="content-card {{compact ? 'compact-card' : ''}}" bindtap="open" hover-class="pressed">
- <image wx:if="{{item.images.length}}" class="card-image" src="{{item.images[0]}}" mode="aspectFill"/><view wx:else class="card-image image-placeholder">{{type === 'experts' ? '专家' : '天冬'}}</view>
- <view class="card-body"><view class="row"><text class="tag" wx:if="{{item.category || item.status || item.title}}">{{item.category || item.status || item.title}}</text><text wx:if="{{type === 'products'}}" class="muted tiny">{{item.origin}}</text></view>
- <view class="card-title">{{item.name}}</view>
- <view wx:if="{{type === 'products'}}" class="price">¥{{item.priceLabel}}<text class="unit"> / 公斤起</text></view>
- <view wx:elif="{{type === 'lands'}}"><text class="price">{{item.area}}<text class="unit">亩</text></text><text class="muted tiny"> · {{item.price}} 元/亩/年</text></view>
- <view wx:elif="{{type === 'experts'}}" class="muted">{{item.specialty}}</view>
- <view wx:else class="muted tiny">{{item.summary || item.date}}</view></view>
+ <view class="card-image-wrap"><image wx:if="{{item.images.length}}" class="card-image" src="{{item.images[0]}}" mode="aspectFill"/><view wx:else class="card-image image-placeholder">{{type === 'experts' ? '专家' : '天冬'}}</view><text wx:if="{{item.category || (type === 'lands' && item.type)}}" class="card-image-label">{{item.category || item.type}}</text></view>
+ <view class="card-body"><text wx:if="{{type === 'articles'}}" class="card-meta">种植与产业资讯</text><text wx:if="{{type === 'experts' && item.title}}" class="card-meta">{{item.title}}</text><view class="card-title">{{item.name}}</view>
+ <block wx:if="{{type === 'products'}}"><view class="card-origin">{{item.origin}}</view><view class="card-bottom"><view class="price"><text class="price-symbol">¥</text>{{item.priceLabel}}<text class="unit"> /公斤起</text></view><text class="card-go">›</text></view></block>
+ <view wx:elif="{{type === 'lands'}}"><view class="card-origin">{{item.region[0]}} {{item.region[1]}} · {{item.status}}</view><text class="price">{{item.area}}<text class="unit"> 亩</text></text><view class="muted tiny" style="margin-top:10rpx">{{item.price}} 元/亩/年</view></view>
+ <view wx:elif="{{type === 'experts'}}" class="muted card-summary">{{item.specialty}}</view>
+ <view wx:else class="muted card-summary">{{item.summary || item.date}}</view></view>
 </view>

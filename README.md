@@ -19,3 +19,13 @@ assets 保存静态宣传插画与短片；商品、土地、资讯、专家和�
 运行 node scripts/check.js 和 node --test tests/*.test.js。测试涵盖页面业务、模拟服务和真实 HTTP 适配器契约。微信 request/uploadFile/downloadFile 域名需在微信平台配置 www.njwjxy.cn，并在真机验证端口和证书。
 
 发布上传通过微信开发者工具登录态执行，上传开发版本不等同于提交审核或正式发布。代码目录不包含 AppSecret、AI Key 或服务器密码。
+
+## 界面视觉（2026-12-06）
+
+采用清爽现代的草本品牌：森林绿 #184D38、交互绿 #226E50、浅叶绿 #E2EFE5、雾白 #F4F7F6、白 #FFFFFF、正文 #203C33。中文使用平台系统无衬线字族；标题 40–48rpx、正文 26–28rpx，价格使用无衬线数字。页面采用 32rpx 边距，商品双列、信息卡片分层、明确的主次按钮。
+
+首页结构：品牌与搜索 → 天冬植物主视觉 → 买卖双入口 → 土地/智诊/专家服务 → 产品 → 资讯。去除装饰性英文眉题，主视觉使用原创天冬植物插画，布局将买卖需求放在种植辅助入口之前。我的、客服、智诊使用同一视觉系统；表单、购物车、管理列表共享 styles/common.wxss。保留现有 API 与权限逻辑。
+
+使用经审查的 [Anthropic frontend-design 技能](https://github.com/anthropics/skills/tree/main/skills/frontend-design) 指导视觉改造；本地已安装。插画源码 scripts/brand-assets.js，通过 node scripts/brand-assets.js 可重新生成 assets/botanical.png。不依赖远程字体、组件库或图片服务。
+
+首页新素材由内置 image_gen 生成：assets/hero-generated-v2.jpg，以及 icon-land/scan/expert-generated-v2.png。精确提示词保存在 scripts/imagegen-prompts.json，生成后压缩为本地素材并保留图标 alpha。商品详情与购物车共用 components/quantity-stepper；不再直接输入数量，按 1 公斤加减，以整数百分之一公斤计算并限制起订量/库存，边界按钮禁用。

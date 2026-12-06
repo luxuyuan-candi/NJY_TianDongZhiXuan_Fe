@@ -1,0 +1,7 @@
+:host { display: inline-block; width: 274rpx; flex-shrink: 0; }
+.stepper { display: flex; align-items: center; width: 274rpx; height: 84rpx; overflow: hidden; background: #f5f9f6; border: 1rpx solid #dbe8df; border-radius: 16rpx; }
+.stepper button.stepper-button { display: flex; align-items: center; justify-content: center; flex: 0 0 82rpx; width: 82rpx; min-width: 82rpx; height: 82rpx; margin: 0; padding: 0; border: 0; border-radius: 0; background: #eaf3ed; color: #246e50; font-size: 36rpx; font-weight: 500; line-height: 1; }
+.stepper button.stepper-button::after { border: 0; }
+.stepper button.stepper-button[disabled] { background: #f3f7f4; color: #b3c4b8; opacity: 1; }
+.stepper-value { flex: 1; min-width: 0; padding: 0 6rpx; text-align: center; font-size: 27rpx; font-weight: 600; color: #2d5741; line-height: 82rpx; white-space: nowrap; }
+.stepper button.stepper-pressed { background: #d7e9dd; }

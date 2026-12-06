@@ -22,13 +22,13 @@
   ],
   "window": {
     "navigationBarTitleText": "天冬智选",
-    "navigationBarBackgroundColor": "#F7F8F2",
+    "navigationBarBackgroundColor": "#f4f7f6",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F7F8F2"
+    "backgroundColor": "#f4f7f6"
   },
   "tabBar": {
-    "color": "#899084",
-    "selectedColor": "#264D37",
+    "color": "#7e9487",
+    "selectedColor": "#226e50",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
@@ -64,6 +64,7 @@
   "usingComponents": {
     "page-state": "/components/page-state/index",
     "content-card": "/components/content-card/index",
-    "media-picker": "/components/media-picker/index"
+    "media-picker": "/components/media-picker/index",
+    "quantity-stepper": "/components/quantity-stepper/index"
   }
 }

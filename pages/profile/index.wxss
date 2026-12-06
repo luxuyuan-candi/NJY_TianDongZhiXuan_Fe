@@ -1,1 +1,11 @@
-/* Shared design tokens and layouts are defined in app.wxss. */
+.profile-page-heading{margin:4rpx 0 28rpx}
+.profile-page .profile-head{position:relative;min-height:214rpx;background:#e7f2e7;color:#204d36;overflow:hidden;border:1rpx solid #dfeadd}
+.profile-background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.profile-head .avatar,.profile-info,.profile-head>.chevron{position:relative;z-index:1}
+.profile-info{flex:1;min-width:0}.profile-name{word-break:break-all}
+.profile-page .profile-head .tag{background:rgba(255,255,255,.78);color:#3e7651}
+.profile-page .profile-head .muted{color:#4f7058}
+.profile-page .profile-head .chevron{color:#557e60}
+.profile-page .profile-head .avatar{border-color:rgba(255,255,255,.95)}
+.profile-page .summary{margin:24rpx 0 32rpx}.profile-page .summary .panel{border:0;padding:28rpx 16rpx}.profile-page .summary .muted{font-size:24rpx}
+.profile-page .section-head{margin-top:32rpx}.profile-page .list-row:first-child{padding-top:10rpx}.profile-page .list-row:last-child{padding-bottom:10rpx}
