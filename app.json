@@ -3,6 +3,7 @@
     "pages/index/index",
     "pages/service/index",
     "pages/cart/index",
+    "pages/orders/index",
     "pages/profile/index",
     "pages/catalog/index",
     "pages/detail/index",

@@ -1,4 +1,5 @@
 const seed = require('./seed')
+const orders = require('./orders')
 const config = require('../config')
 const { date } = require('../utils/ui')
 const clone = v => JSON.parse(JSON.stringify(v))
@@ -72,6 +73,22 @@ const api = {
  },
  async service() { return clone(db().service) },
  async saveService(value) { const data = db(); admin(data); required(value, ['phone', 'wechat', 'hours']); if (!phone(value.phone)) throw Error('客服电话格式不正确'); data.service = clone(value); write(data) },
+ async submitOrder(rows) {
+   const chosen = orders.selected(await api.cart())
+   if (!chosen.length || chosen.length > 100 || JSON.stringify(orders.items(chosen)) !== JSON.stringify(orders.items(rows))) {
+     throw Error('请刷新后选择 1 至 100 项有效商品')
+   }
+   const key = cartKey()
+   const total = (chosen.reduce((sum, r) => sum + Math.round(Number(r.amount) * 100), 0) / 100).toFixed(2)
+   const order = {id: stamp(), createdAt: date(), status: '已提交', items: chosen, total}
+   wx.setStorageSync(key + ':orders', [order, ...(wx.getStorageSync(key + ':orders') || [])])
+   orders.removeSubmitted(key, chosen)
+   return order
+ },
+ async orders(page = 1) {
+   const rows = wx.getStorageSync(cartKey() + ':orders') || []
+   return {items: rows.slice((page - 1) * 10, page * 10), hasMore: rows.length > page * 10}
+ },
  async cart() {
   const data = db(); return (wx.getStorageSync(cartKey()) || []).map(row => {
    const p = data.products.find(x => x.id === row.productId); const s = p && p.specs.find(x => x.id === row.specId)

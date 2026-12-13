@@ -3,8 +3,9 @@ Page({data:{loading:false,saving:false,error:'',item:null,type:'products',specIn
  onLoad(q){this.setData({id:q.id,type:q.type||'products'})},onShow(){this.load()},
  load(){return run(this,async()=>{const item=await api.get(this.data.type,this.data.id);const spec=item.specs?item.specs[this.data.specIndex]||item.specs[0]:null;this.setData({item,spec,quantity:this.data.quantity||(spec?spec.min:''),service:await api.service()});wx.setNavigationBarTitle({title:this.data.type==='products'?'商品详情':this.data.type==='lands'?'土地详情':this.data.type==='experts'?'专家资料':'天冬资讯'})})},
  specChange(e){const i=Number(e.currentTarget.dataset.index);this.setData({specIndex:i,spec:this.data.item.specs[i],quantity:this.data.item.specs[i].min})},quantity(e){this.setData({quantity:e.detail.value})},
- add(){return run(this,async()=>{await api.me();await api.addCart(this.data.id,this.data.spec.id,this.data.quantity);toast('已加入意向购物车')},'saving')},
+ add(){return run(this,async()=>{await api.me();await api.addCart(this.data.id,this.data.spec.id,this.data.quantity);toast('已加入购物车')},'saving')},
  async cart(){this.setData({cartVisible:true,serviceVisible:false});await this.refreshCart()},
+ checkout(){this.closeCart();wx.switchTab({url:'/pages/cart/index'})},
  closeCart(){this.setData({cartVisible:false})},stopCartTouch(){},
  async refreshCart(){
   this.setData({cartLoading:true,cartError:''})

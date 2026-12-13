@@ -24,3 +24,30 @@ test('customer service opens in place, exposes contact actions and shares one dr
 test('customer service errors are isolated from the product and retry succeeds',async()=>{const p=page('detail');const original=api.service;try{api.service=async()=>{throw Error('客服信息暂不可用')};await p.service();assert.equal(p.data.serviceVisible,true);assert.equal(p.data.error,'');assert.match(p.data.serviceError,/暂不可用/);assert.equal(p.data.serviceLoading,false)}finally{api.service=original}await p.refreshService();assert.equal(p.data.serviceError,'');assert.ok(p.data.service.phone)});
 
 test('drawer removal respects cancellation, updates the full cart and shows empty state after last item',async()=>{const p=page('detail');p.onLoad({type:'products',id:'p1'});await p.load();await p.add();await p.cart();const id=p.data.cartRows[0].id;nextConfirm=false;await p.cartRemove(event('',{id}));assert.equal(p.data.cartRows.length,1);assert.equal(p.data.cartSaving,false);nextConfirm=true;await p.cartRemove(event('',{id}));assert.equal(p.data.cartRows.length,0);assert.equal(p.data.cartTotal,'0.00');assert.equal(p.data.cartCount,0);assert.equal(p.data.cartVisible,true);assert.equal(p.data.cartSaving,false);assert.equal((await api.cart()).length,0)});
+
+test('checkout keeps unselected items and history belongs to the buyer',async()=>{
+  const detail=page('detail')
+  detail.onLoad({type:'products',id:'p1'})
+  await detail.load()
+  await detail.add()
+  detail.specChange(event('',{index:1}))
+  await detail.add()
+  const cart=page('cart')
+  await cart.load()
+  const keep=cart.data.rows[0].id
+  await cart.toggle(event('',{id:keep}))
+  nextConfirm=false
+  await cart.submit()
+  assert.equal((await api.cart()).length,2)
+  nextConfirm=true
+  await Promise.all([cart.submit(),cart.submit()])
+  assert.deepEqual((await api.cart()).map(r=>r.id),[keep])
+  assert.equal(navigation.at(-1),'/pages/orders/index')
+  const history=page('orders')
+  await history.load()
+  assert.equal(history.data.rows.length,1)
+  assert.equal(history.data.rows[0].total,'220.00')
+  await api.demoIdentity('demo-admin')
+  await history.load()
+  assert.equal(history.data.rows.length,0)
+})

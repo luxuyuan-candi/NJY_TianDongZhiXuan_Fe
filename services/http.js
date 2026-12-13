@@ -1,3 +1,4 @@
+const orders = require('./orders')
 const config = require('../config')
 const key = config.storagePrefix + 'live:openid'
 const files = new Map()
@@ -40,6 +41,23 @@ const api={
  async retryDiagnosis(id){const idem=businessKey('retry:'+id,{});const r=await request('POST','/diagnoses/'+id+'/retry',{},true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(r)},
  async removeDiagnosis(id){return request('DELETE','/diagnoses/'+id,null,true)},
  async role(id,role){return request('PATCH','/admin/users/'+encodeURIComponent(id)+'/role',{role},true)},
+ async submitOrder(rows) {
+   const key = await cartKey()
+   const body = {items: orders.items(rows)}
+   const pending = key + ':pending'
+   const signature = JSON.stringify([orders.selected(rows).map(r => r.id), body])
+   const prior = wx.getStorageSync(pending)
+   const token = prior && prior.signature === signature ? prior.token : unique()
+   wx.setStorageSync(pending, {signature, token})
+   const order = await request('POST', '/orders', body, true, {'Idempotency-Key': token})
+   orders.removeSubmitted(key, rows)
+   wx.removeStorageSync(pending)
+   return normal(order)
+ },
+ async orders(page = 1) {
+   const data = await request('GET', '/orders', {page, pageSize: 10}, true)
+   return {...data, items: data.items.map(normal)}
+ },
  async cart(){const rows=wx.getStorageSync(await cartKey())||[];if(!rows.length)return [];const ids=[...new Set(rows.map(x=>x.productId))];const found=[];for(let i=0;i<ids.length;i+=100)found.push(...await request('POST','/products/batch-query',{ids:ids.slice(i,i+100)}));const products=new Map(found.filter(x=>x.available).map(x=>[x.id,x.product]));return rows.map(row=>{const p=products.get(row.productId);const s=p?.specs.find(x=>x.id===row.specId);const reason=!p?'商品已下架':!s?'规格已失效':Number(row.quantity)>Number(s.stock)?'库存不足，请调整数量':Number(row.quantity)<Number(s.min)?'低于当前起订量':'';const amount=s?(Math.round(Math.round(Number(s.price)*100)*Math.round(Number(row.quantity)*100)/100)/100).toFixed(2):'0.00';return {...row,name:p?.name||row.name,image:p?.images[0]||row.image,specName:s?.name||row.specName,price:s?.price||'--',min:s?.min||0,stock:s?.stock||0,valid:!reason,reason,checked:!reason&&row.checked,amount}})},
  async addCart(productId,specId,quantity){const p=await api.get('products',productId);const s=p.specs.find(x=>x.id===specId);if(!s||!number(quantity)||Number(quantity)<Number(s.min)||Number(quantity)>Number(s.stock))throw new Error('数量须满足起订量与库存，最多两位小数');const k=await cartKey();const rows=wx.getStorageSync(k)||[];const old=rows.find(r=>r.productId===productId&&r.specId===specId);if(old){const n=Math.round((Number(old.quantity)+Number(quantity))*100)/100;if(n>Number(s.stock))throw new Error('购物车累计数量超过库存');old.quantity=String(n);old.checked=true}else rows.push({id:unique(),productId,specId,quantity:String(quantity),checked:true,name:p.name,image:p.images[0],specName:s.name});wx.setStorageSync(k,rows)},
  async changeCart(id,value){if(value.quantity!==undefined&&!number(value.quantity))throw new Error('数量须大于 0，最多两位小数');const k=await cartKey();wx.setStorageSync(k,(wx.getStorageSync(k)||[]).map(r=>r.id===id?{...r,...value}:r))},
