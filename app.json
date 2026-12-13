@@ -2,6 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/service/index",
+    "pages/grade/index",
+    "pages/grade-history/index",
     "pages/cart/index",
     "pages/orders/index",
     "pages/order-detail/index",
@@ -45,6 +47,12 @@
         "text": "客服",
         "iconPath": "assets/tab-service.png",
         "selectedIconPath": "assets/tab-service-active.png"
+      },
+      {
+        "pagePath": "pages/grade/index",
+        "text": "智能辨别",
+        "iconPath": "assets/tab-grade.png",
+        "selectedIconPath": "assets/tab-grade-active.png"
       },
       {
         "pagePath": "pages/cart/index",

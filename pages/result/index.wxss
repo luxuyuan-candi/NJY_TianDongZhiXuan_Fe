@@ -1,1 +1,4 @@
-/* Shared design tokens and layouts are defined in app.wxss. */
+.graded{width:100%;display:block;margin:26rpx 0 12rpx;border-radius:24rpx}
+.counts{display:flex;justify-content:space-around;text-align:center;font-size:24rpx;color:#60766a;margin-top:20rpx}
+.counts view view{font-weight:700;color:#184d38;font-size:40rpx;margin-top:10rpx}
+.page button.btn{margin-top:24rpx}

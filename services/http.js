@@ -37,6 +37,17 @@ const api={
  async save(type,form){const body={...form};const business={products:'product',sales:'purchase',lands:'land',articles:'article',experts:'expert'}[type];if(business){body.fileIds=[];for(const src of form.images||[])body.fileIds.push(await uploadImage(src,business));if(type==='articles'){body.bodyFileIds=[];for(const src of form.bodyImages||[])body.bodyFileIds.push(await uploadImage(src,'article'))}delete body.images;delete body.bodyImages}if(type==='products'){const cats=await api.list('categories');body.categoryId=cats.find(c=>c.name===form.category)?.id;delete body.category}const path='/'+(type==='sales'?'':'admin/')+paths[type]+(form.id?'/'+encodeURIComponent(form.id):'');const idem=businessKey('save:'+type,body);const value=await request(form.id?'PATCH':'POST',path,body,true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(value)},
  async saleStatus(id,status){let current;try{current=await api.get('sales',id)}catch(e){current=await api.get('sales',id,true)}const me=await api.me();if(current.owner===me.id&&(status==='已撤回'||(status==='待联系'&&current.status==='已撤回')))return request('POST','/purchases/'+id+'/'+(status==='已撤回'?'withdraw':'resubmit'),{version:current.version},true);return request('PATCH','/admin/purchases/'+id+'/status',{version:current.version,status},true)},
  async service(){return request('GET','/customer-service')},async saveService(value){return request('PATCH','/admin/customer-service',value,true)},
+ async grade(src) {
+   const body = {fileIds:[await uploadImage(src,'diagnosis')]}
+   const idem = businessKey('grade',body)
+   const task = await request('POST','/diagnoses/grade/tasks',body,true,{'Idempotency-Key':idem.value})
+   pendingKeys.delete(idem.cache)
+   return normal(task)
+ },
+ async gradeHistory(page) {
+   const data = await request('GET','/diagnoses/grade/tasks',{page,pageSize:12},true)
+   return {rows:data.items.map(normal),hasMore:page*12<data.total}
+ },
  async diagnose(images){const body={fileIds:[]};for(const src of images)body.fileIds.push(await uploadImage(src,'diagnosis'));const idem=businessKey('diagnose',body);const r=await request('POST','/diagnoses',body,true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(r)},
  async retryDiagnosis(id){const idem=businessKey('retry:'+id,{});const r=await request('POST','/diagnoses/'+id+'/retry',{},true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(r)},
  async removeDiagnosis(id){return request('DELETE','/diagnoses/'+id,null,true)},

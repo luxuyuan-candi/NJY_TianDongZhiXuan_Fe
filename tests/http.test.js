@@ -20,3 +20,20 @@ test('order retry after restart reuses key and removes only submitted rows',asyn
   assert.equal(calls[1].data.items.length,1)
   assert.deepEqual(store.get(key),[keep])
 })
+
+test('grade upload and history use the dedicated grade routes',async()=>{
+  const service=api()
+  store.set('tdzx:v1:live:openid','id')
+  requests=[o=>{
+    assert.ok(o.url.endsWith('/diagnoses/grade/tasks'))
+    assert.deepEqual(o.data.fileIds,['new-file'])
+    assert.ok(o.header['Idempotency-Key'])
+    return {data:{id:'g1',status:'QUEUED'}}
+  },o=>{
+    assert.ok(o.url.endsWith('/diagnoses/grade/tasks'))
+    assert.equal(o.header['X-Openid'],'id')
+    return {data:{items:[{id:'g1',status:'SUCCEEDED'}],total:1}}
+  }]
+  assert.equal((await service.grade('wxfile://tmp/photo.jpg')).id,'g1')
+  assert.equal((await service.gradeHistory(1)).rows[0].statusLabel,'已完成')
+})

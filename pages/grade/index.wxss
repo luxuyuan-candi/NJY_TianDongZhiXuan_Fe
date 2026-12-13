@@ -1,0 +1,10 @@
+.guide,.photo{width:100%;background:#eff7f1;border-radius:24rpx}
+.guide{padding:46rpx 12rpx;text-align:center;box-sizing:border-box}
+.photo{height:480rpx}
+.lens{width:98rpx;height:98rpx;margin-bottom:16rpx}
+.guide .section-title{margin-bottom:12rpx}
+.actions{display:flex;gap:18rpx;margin-top:28rpx}
+.actions .btn{flex:1}
+.page button.submit{margin-top:18rpx}
+.rule{display:flex;align-items:center;gap:22rpx;padding:14rpx 0}
+.rule text{background:#e2efe5;color:#184d38;border-radius:50%;width:52rpx;line-height:52rpx;text-align:center;font-weight:bold}

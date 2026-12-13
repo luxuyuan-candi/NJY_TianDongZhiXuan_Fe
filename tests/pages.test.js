@@ -88,3 +88,32 @@ test('order details use the selected snapshot, preserve pagination and copy the 
     api.orders=oldOrders
   }
 })
+
+test('grade camera and album open a separate history and annotated preview',async()=>{
+  const saved={chooseMedia:wx.chooseMedia,previewImage:wx.previewImage}
+  const old={grade:api.grade,gradeHistory:api.gradeHistory,get:api.get}
+  const seen=[]
+  const task={id:'g1',status:'SUCCEEDED',kind:'grade',images:['original'],resultImage:'marked'}
+  try{
+    wx.chooseMedia=o=>{seen.push(o.sourceType[0]);o.success({tempFiles:[{size:900,tempFilePath:'source'}]})}
+    api.grade=async src=>{assert.equal(src,'source');return task}
+    api.gradeHistory=async()=>({rows:[task],hasMore:false})
+    api.get=async()=>task
+    const grade=page('grade')
+    for(const source of ['camera','album'])grade.choose(event('',{source}))
+    assert.deepEqual(seen,['camera','album'])
+    await grade.submit()
+    assert.equal(navigation.at(-1),'/pages/result/index?grade=1&id=g1')
+    const history=page('grade-history')
+    await history.load()
+    history.open(event('',{id:history.data.rows[0].id}))
+    const result=page('result')
+    result.onLoad({grade:'1',id:'g1'})
+    await result.load()
+    assert.equal(result.data.grading,true)
+    let preview
+    wx.previewImage=o=>{preview=o}
+    result.showPhoto(event('',{src:'marked'}))
+    assert.deepEqual(preview,{urls:['marked','original'],current:'marked'})
+  }finally{Object.assign(wx,saved);Object.assign(api,old)}
+})

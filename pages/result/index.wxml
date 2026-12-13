@@ -1,1 +1,22 @@
-<view class="page"><page-state loading="{{loading}}" error="{{error}}" bindretry="load"/><block wx:if="{{item && !loading}}"><view class="detail-title">{{item.name}}</view><view class="muted">{{item.createdAt}}</view><view class="notice {{item.status === 'FAILED' ? 'warning' : ''}}">{{item.statusLabel || (item.mock ? '模拟结果' : '诊断结果')}}<text wx:if="{{item.mock}}"> · 演示内容</text></view><view class="media-grid"><view class="media-item" wx:for="{{item.images}}" wx:key="*this"><image class="media-image" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="preview"/></view></view><view wx:if="{{item.status === 'QUEUED' || item.status === 'RUNNING'}}" class="panel section"><view class="spinner"/><view class="body-text section">{{item.status === 'QUEUED' ? '任务已提交，等待后台识别' : '正在识别，请稍候'}}</view><view class="muted">退出页面后任务仍会继续，可在诊断记录中查看。</view><view wx:if="{{pollError}}" class="error-inline">{{pollError}}</view></view><view wx:elif="{{item.status === 'FAILED'}}" class="panel section"><view class="section-title">本次诊断未完成</view><view class="body-text section">{{item.error || '服务暂不可用，请重新诊断'}}</view><button class="btn section" bindtap="retry" disabled="{{saving}}" loading="{{saving}}">重新诊断</button></view><block wx:else><view class="panel section"><view class="section-title">判断依据</view><view class="body-text section">{{item.basis}}</view></view><view class="panel"><view class="section-title">防治建议</view><view class="body-text section">{{item.advice}}</view></view><view class="notice">AI 结果供田间观察参考，具体处理请咨询专业人员。</view></block><button class="btn ghost section" bindtap="experts">寻找专家进一步咨询</button></block></view>
+<view class="page"><page-state loading="{{loading}}" error="{{error}}" bindretry="load"/><block wx:if="{{item && !loading}}"><block wx:if="{{grading}}">
+  <view class="row"><view class="page-title">{{item.statusLabel}}</view><text class="link" bindtap="showPhoto" data-src="{{item.images[0]}}">查看原图</text></view>
+  <view class="muted">{{item.createdAt}}</view>
+  <image class="graded" src="{{item.resultImage || item.images[0]}}" mode="widthFix" show-menu-by-longpress="{{true}}" data-src="{{item.resultImage || item.images[0]}}" bindtap="showPhoto"/>
+  <block wx:if="{{item.status === 'SUCCEEDED'}}">
+    <view class="muted tiny">点击放大，长按保存标注图</view>
+    <view class="panel counts">
+      <view>1 级<view>{{item.counts['1']}}</view></view>
+      <view>2 级<view>{{item.counts['2']}}</view></view>
+      <view>3 级<view>{{item.counts['3']}}</view></view>
+      <view>非鲜天冬<view>{{item.counts['×']}}</view></view>
+    </view>
+    <view class="muted tiny">按照片可见宽度估算，临界值请实测复核。</view>
+  </block>
+  <view wx:elif="{{item.status === 'FAILED'}}" class="panel">
+    <view class="error-inline">{{item.error}}</view>
+    <button class="btn ghost" bindtap="retry" loading="{{saving}}" disabled="{{saving}}">重新辨别此图</button>
+  </view>
+  <view wx:else class="notice">{{pollError || '正在分析，可稍后在辨别记录中查看。'}}</view>
+  <button class="btn" bindtap="retake">拍摄新样品</button>
+</block>
+<block wx:else><view class="detail-title">{{item.name}}</view><view class="muted">{{item.createdAt}}</view><view class="notice {{item.status === 'FAILED' ? 'warning' : ''}}">{{item.statusLabel || (item.mock ? '模拟结果' : '诊断结果')}}<text wx:if="{{item.mock}}"> · 演示内容</text></view><view class="media-grid"><view class="media-item" wx:for="{{item.images}}" wx:key="*this"><image class="media-image" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="preview"/></view></view><view wx:if="{{item.status === 'QUEUED' || item.status === 'RUNNING'}}" class="panel section"><view class="spinner"/><view class="body-text section">{{item.status === 'QUEUED' ? '任务已提交，等待后台识别' : '正在识别，请稍候'}}</view><view class="muted">退出页面后任务仍会继续，可在诊断记录中查看。</view><view wx:if="{{pollError}}" class="error-inline">{{pollError}}</view></view><view wx:elif="{{item.status === 'FAILED'}}" class="panel section"><view class="section-title">本次诊断未完成</view><view class="body-text section">{{item.error || '服务暂不可用，请重新诊断'}}</view><button class="btn section" bindtap="retry" disabled="{{saving}}" loading="{{saving}}">重新诊断</button></view><block wx:else><view class="panel section"><view class="section-title">判断依据</view><view class="body-text section">{{item.basis}}</view></view><view class="panel"><view class="section-title">防治建议</view><view class="body-text section">{{item.advice}}</view></view><view class="notice">AI 结果供田间观察参考，具体处理请咨询专业人员。</view></block><button class="btn ghost section" bindtap="experts">寻找专家进一步咨询</button></block></block></view>

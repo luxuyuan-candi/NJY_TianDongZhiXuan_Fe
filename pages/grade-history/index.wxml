@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="row"><view class="page-title">辨别记录</view><text class="link" bindtap="create">去辨别 ›</text></view>
+  <page-state error="{{error}}" loading="{{loading}}" empty="{{!rows.length}}" text="还没有辨别记录" bindretry="load"/>
+  <block wx:if="{{!loading && !error}}">
+    <view class="panel row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+      <image class="thumb" mode="aspectFill" src="{{item.resultImage || item.images[0]}}"/>
+      <view class="copy"><view>{{item.createdAt}}</view><view class="muted">{{item.statusLabel}}<text wx:if="{{item.measurements}}"> · 共 {{item.measurements.length}} 件</text></view></view>
+      <text class="chevron">›</text>
+    </view>
+    <button wx:if="{{hasMore}}" class="btn ghost" loading="{{busy}}" bindtap="more">加载更多</button>
+  </block>
+</view>

@@ -41,6 +41,8 @@ function validate(type, item, data) {
 }
 function cartKey() { return config.storagePrefix + 'cart:' + current().id }
 const api = {
+ async grade(){throw Error('模拟模式无法测量图片，请连接辨别服务')},
+ async gradeHistory(){return {rows:[],hasMore:false}},
  async me() { return clone(current()) },
  async profile(values) { const data = db(); const u = current(data); if (values.phone && !/^1\d{10}$/.test(values.phone)) throw Error('手机号格式不正确'); Object.assign(u, { name: (values.name || '').trim(), phone: (values.phone || '').trim(), avatar: values.avatar || '' }); write(data); return clone(u) },
  async list(type, management = false) {
