@@ -117,3 +117,19 @@ test('grade camera and album open a separate history and annotated preview',asyn
     assert.deepEqual(preview,{urls:['marked','original'],current:'marked'})
   }finally{Object.assign(wx,saved);Object.assign(api,old)}
 })
+
+test('grade readings align with image numbers, including legacy and rounded limits',async()=>{
+  const original=api.get
+  try{
+    api.get=async()=>({status:'SUCCEEDED',measurements:[
+      {grade:'3',diameterCm:1},{grade:'1',diameterCm:1.5},
+      {grade:'2',diameterCm:1.25},{grade:'×',diameterCm:null}
+    ]})
+    const result=page('result')
+    result.onLoad({grade:'1',id:'g'})
+    await result.load()
+    assert.deepEqual(result.data.item.readings.map(r=>r.diameter),['<1.000 厘米','>1.500 厘米','1.250 厘米','—'])
+    assert.equal(result.data.item.readings[1].near,true)
+    assert.equal(result.data.item.readings[2].number,3)
+  }finally{api.get=original}
+})

@@ -2,3 +2,9 @@
 .counts{display:flex;justify-content:space-around;text-align:center;font-size:24rpx;color:#60766a;margin-top:20rpx}
 .counts view view{font-weight:700;color:#184d38;font-size:40rpx;margin-top:10rpx}
 .page button.btn{margin-top:24rpx}
+
+.reading{display:grid;grid-template-columns:1fr 1.5fr 2.6fr;align-items:center;padding:18rpx 0;font-size:27rpx;border-bottom:1rpx solid #edf2ee}
+.reading:first-child{padding-top:0;font-size:23rpx}
+.reading:last-child{padding-bottom:0;border:0}
+.reading>view,.reading>text:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.review{color:#975615;font-size:21rpx;margin-top:4rpx}

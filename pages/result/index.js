@@ -1,4 +1,19 @@
 const api=require('../../services/index');const {run,go,toast}=require('../../utils/ui');
+function withMeasurements(item) {
+  if (!item || !item.measurements) return item
+  const readings = item.measurements.map((row,index) => {
+    const cm = row.diameterCm
+    const valid = row.grade !== '×' && typeof cm === 'number' && Number.isFinite(cm)
+    const prefix = cm===1 && row.grade==='3' ? '<' : cm===1.5 && row.grade==='1' ? '>' : ''
+    return {
+      number:index+1,
+      label:row.grade === '×' ? '非鲜天冬' : row.grade+' 级',
+      diameter:valid ? prefix+cm.toFixed(3)+' 厘米' : '—',
+      near:valid && (Math.abs(cm-1)<=.020001 || Math.abs(cm-1.5)<=.020001)
+    }
+  })
+  return {...item,readings}
+}
 Page({data:{loading:false,saving:false,error:'',item:null,pollError:''},onLoad(q){
    this.id=q.id
    if(q.grade==='1'){
@@ -12,7 +27,7 @@ Page({data:{loading:false,saving:false,error:'',item:null,pollError:''},onLoad(q
    wx.previewImage({urls,current:e.currentTarget.dataset.src})
  },
  retake(){wx.switchTab({url:'/pages/grade/index'})},onShow(){this.active=true;this.refresh()},onHide(){this.active=false;clearTimeout(this.timer)},onUnload(){this.active=false;clearTimeout(this.timer)},
- async refresh(){clearTimeout(this.timer);if(!this.data.item)return this.load();try{const item=await api.get('diagnoses',this.id);this.setData({item,pollError:''});this.schedule(item)}catch(e){this.setData({pollError:'状态查询失败，正在重试'});if(this.active)this.timer=setTimeout(()=>this.refresh(),10000)}},
- load(){return run(this,async()=>{const item=await api.get('diagnoses',this.id);this.setData({item});this.schedule(item)})},schedule(item){if(this.active&&['QUEUED','RUNNING'].includes(item.status))this.timer=setTimeout(()=>this.refresh(),3000)},
+ async refresh(){clearTimeout(this.timer);if(!this.data.item)return this.load();try{const item=await api.get('diagnoses',this.id);this.setData({item:withMeasurements(item),pollError:''});this.schedule(item)}catch(e){this.setData({pollError:'状态查询失败，正在重试'});if(this.active)this.timer=setTimeout(()=>this.refresh(),10000)}},
+ load(){return run(this,async()=>{const item=await api.get('diagnoses',this.id);this.setData({item:withMeasurements(item)});this.schedule(item)})},schedule(item){if(this.active&&['QUEUED','RUNNING'].includes(item.status))this.timer=setTimeout(()=>this.refresh(),3000)},
  retry(){return run(this,async()=>{const item=await api.retryDiagnosis(this.id);wx.redirectTo({url:'/pages/result/index?id='+item.id+(this.data.grading?'&grade=1':'')})},'saving')},experts(){go('/pages/catalog/index?type=experts')},preview(e){wx.previewImage({current:e.currentTarget.dataset.src,urls:this.data.item.images})}
 })

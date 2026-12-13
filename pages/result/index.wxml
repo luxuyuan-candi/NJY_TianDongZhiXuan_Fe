@@ -10,7 +10,18 @@
       <view>3 级<view>{{item.counts['3']}}</view></view>
       <view>非鲜天冬<view>{{item.counts['×']}}</view></view>
     </view>
-    <view class="muted tiny">按照片可见宽度估算，临界值请实测复核。</view>
+    <block wx:if="{{item.readings.length}}">
+      <view class="section-head"><text class="section-title">逐根测量</text><text class="muted tiny">最大直径估算值</text></view>
+      <view class="panel readings">
+        <view class="reading muted tiny"><text>序号</text><text>等级</text><text>直径</text></view>
+        <view class="reading" wx:for="{{item.readings}}" wx:for-item="r" wx:key="number">
+          <text>#{{r.number}}</text><text>{{r.label}}</text>
+          <view>{{r.diameter}}<view class="review" wx:if="{{r.near}}">接近分界，建议复测</view></view>
+        </view>
+      </view>
+      <view class="muted tiny" wx:if="{{!item.numbered}}">此历史图片未标序号，明细按原记录顺序显示。</view>
+    </block>
+    <view class="muted tiny">直径按照片可见宽度估算，等级按舍入前的数值判定。</view>
   </block>
   <view wx:elif="{{item.status === 'FAILED'}}" class="panel">
     <view class="error-inline">{{item.error}}</view>
