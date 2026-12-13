@@ -41,6 +41,11 @@ function validate(type, item, data) {
 }
 function cartKey() { return config.storagePrefix + 'cart:' + current().id }
 const api = {
+ async recordCount(type) {
+   if (type==='orders') return (wx.getStorageSync(cartKey()+':orders') || []).length
+   if (type==='grades') return (await api.gradeHistory(1)).rows.length
+   return (await api.list(type)).length
+ },
  async grade(){throw Error('模拟模式无法测量图片，请连接辨别服务')},
  async gradeHistory(){return {rows:[],hasMore:false}},
  async me() { return clone(current()) },

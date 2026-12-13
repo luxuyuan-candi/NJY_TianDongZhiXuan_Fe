@@ -1,6 +1,7 @@
 <view class="page">
 <view class="row cart-heading">
 <view class="page-title">购物车</view>
+<text class="cart-count" wx:if="{{!loading && !error && rows.length}}">共 {{rows.length}} 项</text>
 </view>
 <page-state loading="{{loading}}" error="{{error}}" empty="{{!rows.length}}" text="购物车还是空的，去挑选天冬产品吧" bindretry="load"/>
 <button wx:if="{{!loading && !rows.length}}" class="btn ghost" bindtap="browse">去逛一逛</button>
@@ -36,9 +37,9 @@
 </view>
 </view>
 <view class="cart-total-actions">
-<text class="muted tiny">已选 {{count}} 项</text>
+
 <button class="btn ghost small continue-shopping" bindtap="browse" hover-class="pressed">继续购物</button>
-<button class="btn small" bindtap="submit" loading="{{submitting}}" disabled="{{!count || saving}}">提交订单</button>
+<button class="btn small" bindtap="submit" loading="{{submitting}}" disabled="{{!count || saving}}">提交订单{{count ? ' (' + count + ')' : ''}}</button>
 </view>
 </view>
 </block>

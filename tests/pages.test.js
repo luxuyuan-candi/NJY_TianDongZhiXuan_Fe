@@ -13,7 +13,7 @@ test('ordinary identity cannot open management editor or management lists',async
 test('admin editor manages dynamic specifications and saves changes',async()=>{await api.demoIdentity('demo-admin');let p=page('editor');p.onLoad({type:'products',id:'p1'});await settle(p);assert.equal(p.data.fields.find(f=>f.key==='category').options.length,2);p.specInput(event('31.50',{index:0,key:'price'}));p.addSpec();assert.equal(p.data.form.specs.length,3);p.removeSpec(event('',{index:2}));await p.save();assert.equal((await api.get('products','p1')).specs[0].price,'31.50')});
 test('land, article, expert, category and service forms load and validate',async()=>{await api.demoIdentity('demo-admin');for(const [type,id]of [['lands','l1'],['articles','a1'],['experts','e1'],['categories','c1'],['service',undefined]]){let p=page('editor');p.onLoad({type,id});await settle(p);assert.equal(p.data.error,'',type);await p.save();assert.equal(p.data.error,'',type)}});
 test('mock diagnosis reaches report and history; cancellation retains record',async()=>{let p=page('diagnosis');p.sample();await p.submit();assert.equal(p.data.error,'');assert.equal(navigation.length,1);const id=navigation[0].split('id=')[1];let result=page('result');result.onLoad({id});await result.load();assert.equal(result.data.item.mock,true);let history=page('history');await history.load();assert.equal(history.data.rows.length,1);nextConfirm=false;await history.remove(event('',{id}));assert.equal(history.data.rows.length,1);nextConfirm=true;await history.remove(event('',{id}));assert.equal(history.data.rows.length,0)});
-test('profile and service have working load and edit flow',async()=>{let p=page('account');await p.load();p.input(event('种植户小陈',{key:'name'}));await p.save();let profile=page('profile');await profile.load();assert.equal(profile.data.user.name,'种植户小陈');assert.equal(profile.data.sales,1);let service=page('service');await service.load();assert.equal(service.data.service.hours.length>0,true)});
+test('profile and service have working load and edit flow',async()=>{let p=page('account');await p.load();p.input(event('种植户小陈',{key:'name'}));await p.save();let profile=page('profile');await profile.load();assert.equal(profile.data.user.name,'种植户小陈');assert.equal(profile.data.counts.sales,1);let service=page('service');await service.load();assert.equal(service.data.service.hours.length>0,true)});
 
 test('quantity button changes refresh the detail selection and cart amount',async()=>{let detail=page('detail');detail.onLoad({type:'products',id:'p1'});await detail.load();const {change}=require('../utils/quantity');const original=detail.data.quantity;detail.quantity(event(change(original,detail.data.spec.min,detail.data.spec.stock,1)));assert.equal(Number(detail.data.quantity),Number(original)+1);await detail.add();let cart=page('cart');await cart.load();const row=cart.data.rows[0];await cart.quantity(event(change(row.quantity,row.min,row.stock,1),{id:row.id}));assert.equal(Number(cart.data.rows[0].quantity),Number(row.quantity)+1);assert.equal(cart.data.total,(Number(cart.data.rows[0].price)*Number(cart.data.rows[0].quantity)).toFixed(2));detail.specChange(event('',{index:1}));assert.equal(detail.data.quantity,detail.data.spec.min)});
 
@@ -132,4 +132,23 @@ test('grade readings align with image numbers, including legacy and rounded limi
     assert.equal(result.data.item.readings[1].near,true)
     assert.equal(result.data.item.readings[2].number,3)
   }finally{api.get=original}
+})
+
+test('profile separates personal records, links to each history and retries an unavailable count',async()=>{
+  const original=api.recordCount
+  try{
+    const p=page('profile')
+    const counts={orders:51,sales:0,diagnoses:3,grades:9}
+    api.recordCount=async key=>{if(key==='grades')throw Error('offline');return counts[key]}
+    await p.onShow()
+    assert.deepEqual(p.data.counts,{...counts,grades:'—'})
+    assert.equal(p.data.incomplete,true)
+    assert.equal(p.data.error,'')
+    api.recordCount=async key=>counts[key]
+    await p.refreshCounts()
+    assert.deepEqual(p.data.counts,counts)
+    assert.equal(p.data.incomplete,false)
+    for(const r of p.data.records)p.navigate(event('',{url:r.url}))
+    assert.deepEqual(navigation,['/pages/orders/index','/pages/sales/index','/pages/history/index','/pages/grade-history/index'])
+  }finally{api.recordCount=original}
 })

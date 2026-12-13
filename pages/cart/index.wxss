@@ -1,1 +1,8 @@
-.cart-heading{margin-bottom:14rpx}.cart-heading .page-title{margin:8rpx 0}.cart-total-actions{display:flex;align-items:center;justify-content:space-between;gap:18rpx;flex-wrap:wrap;margin-top:22rpx;padding-top:22rpx;border-top:1rpx solid #edf2ee}.page .cart-total-actions button.btn.continue-shopping{flex-shrink:0;white-space:nowrap;margin-left:auto}
+.cart-heading{margin-bottom:24rpx}
+.cart-heading .page-title{margin:8rpx 0}
+.cart-count{color:#276446;background:#dfefe4;padding:9rpx 20rpx;border-radius:28rpx;font-size:24rpx}
+.cart-total-actions{display:grid;grid-template-columns:2fr 3fr;gap:16rpx;margin-top:26rpx}
+.page .cart-total-actions button.btn.small{width:100%;padding:20rpx 6rpx;font-size:27rpx;border-radius:44rpx;white-space:nowrap;min-height:82rpx}
+.page .cart-total{box-shadow:0 -12rpx 32rpx rgba(21,61,40,.06);border-radius:28rpx}
+.page{padding-bottom:calc(192rpx + env(safe-area-inset-bottom))}
+.page .cart-total{bottom:calc(174rpx + env(safe-area-inset-bottom))}

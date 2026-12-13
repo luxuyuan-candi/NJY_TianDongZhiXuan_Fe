@@ -3,7 +3,7 @@
   <view class="panel">
     <image wx:if="{{image}}" class="photo" src="{{image}}" mode="aspectFit" bindtap="preview"/>
     <view wx:else class="guide">
-      <image class="lens" src="/assets/tab-grade.png"/>
+      <image class="lens" src="/assets/grade-guide.png" mode="aspectFit"/>
       <view class="section-title">白底平铺，垂直俯拍</view>
       <view class="muted">样品分开放，与尺子处于同一平面</view>
       <view class="muted">拍全 2 厘米刻度尺，保留清晰的毫米刻度</view>
@@ -16,9 +16,9 @@
     <view wx:if="{{error}}" class="error-inline">{{error}}</view>
   </view>
   <view class="section-head"><text class="section-title">分级标准</text><text class="muted">最大直径 · 厘米</text></view>
-  <view class="panel">
+  <view class="panel rules">
     <view class="rule"><text>1</text>大于 1.5</view>
-    <view class="rule"><text>2</text>1.0 至 1.5，含两端</view>
+    <view class="rule"><text>2</text>1.0 至 1.5（含）</view>
     <view class="rule"><text>3</text>小于 1.0</view>
     <view class="rule"><text>×</text>非鲜天冬</view>
   </view>

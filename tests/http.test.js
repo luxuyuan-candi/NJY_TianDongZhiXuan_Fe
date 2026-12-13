@@ -37,3 +37,20 @@ test('grade upload and history use the dedicated grade routes',async()=>{
   assert.equal((await service.grade('wxfile://tmp/photo.jpg')).id,'g1')
   assert.equal((await service.gradeHistory(1)).rows[0].statusLabel,'已完成')
 })
+
+test('profile counts all order pages and uses owner totals for independent record types',async()=>{
+  const service=api()
+  store.set('tdzx:v1:live:openid','id')
+  requests=[()=>({data:{items:Array(50).fill({}),hasMore:true}}),
+    o=>{assert.equal(o.data.page,2);return {data:{items:[{}],hasMore:false}}},
+    ...['/purchases','/diagnoses','/diagnoses/grade/tasks'].map((path,i)=>o=>{
+      assert.equal(o.header['X-Openid'],'id')
+      assert.ok(o.url.endsWith(path))
+      assert.equal(o.data.pageSize,1)
+      return {data:{items:[],total:i+100}}
+    })]
+  assert.equal(await service.recordCount('orders'),51)
+  assert.equal(await service.recordCount('sales'),100)
+  assert.equal(await service.recordCount('diagnoses'),101)
+  assert.equal(await service.recordCount('grades'),102)
+})

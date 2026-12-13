@@ -1,5 +1,6 @@
+const syncTab = require('../../utils/tab')
 const api=require('../../services/index');const {run,confirm,toast}=require('../../utils/ui');
-Page({data:{loading:false,saving:false,submitting:false,error:'',rows:[],total:'0.00',count:0,all:false},onShow(){this.load()},load(){return run(this,()=>this.refresh())},
+Page({data:{loading:false,saving:false,submitting:false,error:'',rows:[],total:'0.00',count:0,all:false},onShow(){syncTab(this);this.load()},load(){return run(this,()=>this.refresh())},
  submit(){
    if(!this.data.count || this.data.loading || this.data.saving)return
    return run(this,async()=>{

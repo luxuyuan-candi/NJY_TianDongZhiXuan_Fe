@@ -1,10 +1,18 @@
 .guide,.photo{width:100%;background:#eff7f1;border-radius:24rpx}
-.guide{padding:46rpx 12rpx;text-align:center;box-sizing:border-box}
+.guide{padding:32rpx 12rpx;text-align:center;box-sizing:border-box}
 .photo{height:480rpx}
-.lens{width:98rpx;height:98rpx;margin-bottom:16rpx}
+.lens{width:340rpx;height:186rpx;margin:0 auto 24rpx}
 .guide .section-title{margin-bottom:12rpx}
 .actions{display:flex;gap:18rpx;margin-top:28rpx}
 .actions .btn{flex:1}
 .page button.submit{margin-top:18rpx}
 .rule{display:flex;align-items:center;gap:22rpx;padding:14rpx 0}
 .rule text{background:#e2efe5;color:#184d38;border-radius:50%;width:52rpx;line-height:52rpx;text-align:center;font-weight:bold}
+
+.guide .muted{color:#436750;font-size:24rpx;line-height:1.8}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:12rpx 6rpx;padding:20rpx}
+.rule{font-size:24rpx;gap:12rpx}
+.rule text{flex-shrink:0}
+.rule:last-child text{background:#f8ebe7;color:#95412e}
+.actions .btn{border-radius:46rpx}
+.page{padding-bottom:calc(192rpx + env(safe-area-inset-bottom))}

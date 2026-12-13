@@ -1,7 +1,9 @@
+const syncTab = require('../../utils/tab')
 const api = require('../../services/index')
 const { toast, go } = require('../../utils/ui')
 
 Page({
+  onShow(){syncTab(this)},
   data: { image:'', saving:false, error:'' },
   choose(e) {
     if (this.data.saving) return

@@ -1,0 +1,18 @@
+<view class="dock">
+  <view wx:for="{{tabs}}" wx:key="pagePath" data-path="{{item.pagePath}}" bindtap="select"
+    class="tab {{item.pagePath === current ? 'active' : ''}} {{index === 2 ? 'center' : ''}}"
+    hover-class="touch" hover-stay-time="80" aria-role="button" aria-label="{{item.text}}">
+    <view wx:if="{{index === 2}}" class="rim">
+      <view class="lens">
+        <view class="ring"></view>
+        <view class="reticle">
+          <view class="corner tl"></view><view class="corner tr"></view>
+          <view class="corner bl"></view><view class="corner br"></view>
+          <view class="iris"></view><view class="beam"></view>
+        </view>
+      </view>
+    </view>
+    <image wx:else class="icon" src="/{{item.pagePath === current ? item.selectedIconPath : item.iconPath}}" mode="aspectFit"/>
+    <text>{{item.text}}</text>
+  </view>
+</view>

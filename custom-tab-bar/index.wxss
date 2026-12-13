@@ -1,0 +1,23 @@
+.dock{position:fixed;bottom:0;left:0;right:0;z-index:100;background:white;display:flex;box-shadow:0 -4rpx 30rpx rgba(19,65,48,.075);padding-bottom:env(safe-area-inset-bottom)}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:108rpx;padding-bottom:10rpx;box-sizing:border-box;gap:5rpx;color:#536e61;font-size:22rpx;line-height:32rpx}
+.icon{width:47rpx;height:47rpx}
+.active{font-weight:650;color:#145939}
+.center{height:164rpx;margin-top:-56rpx;color:#11644f;font-weight:600}
+.rim,.lens,.ring,.iris{border-radius:50%;box-sizing:border-box}
+.rim{position:absolute;bottom:40rpx;width:124rpx;height:124rpx;padding:9rpx;background:#fff;box-shadow:0 -6rpx 14rpx rgba(22,91,68,.08);transition:transform .15s ease}
+.lens{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 12%,#22ae90,#08745f 52%,#064935);box-shadow:inset 0 2rpx 4rpx #52d4b5,0 4rpx 9rpx rgba(5,88,70,.2)}
+.active .lens{background:radial-gradient(circle at 50% 40%,#18b99a,#087561 55%,#063e39)}
+.ring{position:absolute;inset:5rpx;border:2rpx solid rgba(173,255,234,.47);border-left-color:transparent;border-right-color:transparent;transform:rotate(-34deg)}
+.active .ring{border-top-color:#95ffdd;border-bottom-color:#95ffdd}
+.reticle{position:relative;width:52rpx;height:52rpx}
+.corner{position:absolute;width:15rpx;height:15rpx;border:5rpx solid white}
+.tl{top:0;left:0;border-right:0;border-bottom:0;border-radius:10rpx 0 0}
+.tr{top:0;right:0;border-left:0;border-bottom:0;border-radius:0 10rpx 0 0}
+.bl{bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 10rpx}
+.br{bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 10rpx}
+.iris{position:absolute;inset:13rpx;border:4rpx solid #b8ffef}
+.beam{position:absolute;left:-5rpx;right:-5rpx;top:24rpx;height:4rpx;background:linear-gradient(90deg,transparent,#5affef 15%,white,#5affef 85%,transparent);box-shadow:0 0 10rpx #2dfadb}
+.active .beam{animation:sweep 1.65s ease-in-out 2}
+@keyframes sweep{0%,100%{transform:translateY(0)}25%{transform:translateY(-16rpx)}75%{transform:translateY(16rpx)}}
+.touch .rim,.touch .icon{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){.active .beam{animation:none}.rim{transition:none}}

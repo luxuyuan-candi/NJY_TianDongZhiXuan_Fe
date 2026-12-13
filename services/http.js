@@ -29,7 +29,24 @@ async function uploadImage(src,business){
  const value=await new Promise((resolve,reject)=>wx.uploadFile({url:config.apiBase+'/files/images',filePath:src,name:'file',formData:{business},header:{'X-Openid':openid},timeout:60000,success:r=>{try{const d=JSON.parse(r.data);if(r.statusCode>=200&&r.statusCode<300)resolve(d.data);else reject(new Error(d.error?.message||'图片上传失败'))}catch(e){reject(new Error('图片上传响应无效'))}},fail:()=>reject(new Error('图片上传失败，请重试'))}))
  files.set(src,value.fileId);files.set(value.url,value.fileId);return value.fileId
 }
+const countPaths = {sales:'/purchases', diagnoses:'/diagnoses', grades:'/diagnoses/grade/tasks'}
 const api={
+ async recordCount(type) {
+   if (type !== 'orders') {
+     const data = await request('GET',countPaths[type],{page:1,pageSize:1},true)
+     if (!Number.isSafeInteger(data.total)) throw Error('统计暂不可用')
+     return data.total
+   }
+   // The orders endpoint currently exposes hasMore instead of a total.
+   let count = 0
+   for (let page=1; ; page++) {
+     const data = await request('GET','/orders',{page,pageSize:50},true)
+     if (Number.isSafeInteger(data.total)) return data.total
+     count += data.items.length
+     if (!data.hasMore) return count
+     if (!data.items.length) throw Error('订单统计暂不可用')
+   }
+ },
  async me(){return request('GET','/users/me',null,true)},
  async profile(form){const body={name:form.name||'',phone:form.phone||''};if(form.avatar&&(!form.avatar.startsWith('http')||form.avatar.startsWith('http://tmp')||form.avatar.startsWith('https://tmp')))body.avatarFileId=await uploadImage(form.avatar,'avatar');return request('PATCH','/users/me',body,true)},
  async list(type,management=false){const route='/'+(management&&type!=='users'?'admin/':'')+paths[type];const auth=management||['sales','diagnoses','users'].includes(type);let page=1;const all=[];while(true){const d=await request('GET',route,{page,pageSize:100},auth);all.push(...d.items.map(normal));if(all.length>=d.total||!d.items.length)break;page++}return all},
