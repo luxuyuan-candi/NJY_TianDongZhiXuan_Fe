@@ -51,3 +51,40 @@ test('checkout keeps unselected items and history belongs to the buyer',async()=
   await history.load()
   assert.equal(history.data.rows.length,0)
 })
+
+test('order details use the selected snapshot, preserve pagination and copy the order number',async()=>{
+  const oldPages=global.getCurrentPages, oldCopy=wx.setClipboardData, oldOrders=api.orders
+  const rows=Array.from({length:11},(_,i)=>({id:'order-'+i,items:[{specId:'s',name:'天冬',price:'2.50',quantity:'2',amount:'5.00'}],total:'5.00'}))
+  const calls=[]
+  try {
+    api.orders=async n=>{calls.push(n);return {items:rows.slice((n-1)*10,n*10),hasMore:n===1}}
+    const list=page('orders')
+    await list.onLoad()
+    await list.more()
+    list.open(event('',{id:'order-10'}))
+    assert.equal(navigation.at(-1),'/pages/order-detail/index?id=order-10&page=2')
+    global.getCurrentPages=()=>[{route:'pages/orders/index',data:list.data},{}]
+    const detail=page('order-detail')
+    await detail.onLoad({id:'order-10',page:'2'})
+    assert.deepEqual(detail.data.order,rows[10])
+    assert.deepEqual(calls,[1,2])
+    let copied
+    wx.setClipboardData=o=>{copied=o.data}
+    detail.copyNumber()
+    assert.equal(copied,'order-10')
+    if(list.onShow)await list.onShow()
+    assert.equal(list.data.rows.length,11)
+    global.getCurrentPages=()=>[{}]
+    const fresh=page('order-detail')
+    await fresh.onLoad({id:'order-10',page:'2'})
+    assert.deepEqual(fresh.data.order,rows[10])
+    const missing=page('order-detail')
+    await missing.onLoad({id:'missing'})
+    assert.equal(missing.data.order,null)
+    assert.match(missing.data.error,/未找到/)
+  } finally {
+    global.getCurrentPages=oldPages
+    wx.setClipboardData=oldCopy
+    api.orders=oldOrders
+  }
+})

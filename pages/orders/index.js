@@ -3,7 +3,14 @@ const { run, toast } = require('../../utils/ui')
 
 Page({
   data: { rows: [], loading: false, moreLoading: false, error: '', page: 0, hasMore: false },
-  onShow() { return this.load() },
+  onLoad() { return this.load() },
+  open(e) {
+    const id = e.currentTarget.dataset.id
+    const index = this.data.rows.findIndex(order => order.id === id)
+    if (index < 0) return
+    const page = Math.floor(index / 10) + 1
+    wx.navigateTo({ url: '/pages/order-detail/index?id=' + encodeURIComponent(id) + '&page=' + page })
+  },
   load() {
     return run(this, async () => {
       const data = await api.orders(1)

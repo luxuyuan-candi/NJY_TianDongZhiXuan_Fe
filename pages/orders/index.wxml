@@ -3,14 +3,15 @@
   <page-state loading="{{loading}}" error="{{error}}" empty="{{!rows.length}}" text="还没有订单" bindretry="load"/>
   <block wx:if="{{!loading && !error}}">
     <button wx:if="{{!rows.length}}" class="btn ghost" bindtap="browse">去逛一逛</button>
-    <view class="panel" wx:for="{{rows}}" wx:key="id" wx:for-item="order">
+    <view class="panel" wx:for="{{rows}}" wx:key="id" wx:for-item="order"
+      data-id="{{order.id}}" bindtap="open" hover-class="pressed" role="button">
       <view class="row"><text>{{order.createdAt}}</text><text class="tag">{{order.status}}</text></view>
       <view class="muted tiny number">订单号 {{order.id}}</view>
-      <view class="line" wx:for="{{order.items}}" wx:key="specId">
-        <view>{{item.name}} · {{item.specName}}</view>
-        <view class="row amount"><text class="muted tiny">¥{{item.price}}/公斤 × {{item.quantity}} 公斤</text><text>¥{{item.amount}}</text></view>
+      <view class="summary-name">{{order.items[0].name}} · {{order.items[0].specName}}{{order.items.length > 1 ? ' 等' : ''}}</view>
+      <view class="row order-footer">
+        <view><text class="muted tiny">共 {{order.items.length}} 项　合计 </text><text class="price">¥{{order.total}}</text></view>
+        <text class="link">查看详情 ›</text>
       </view>
-      <view class="row line"><text class="muted tiny">共 {{order.items.length}} 项</text><view>合计 <text class="price">¥{{order.total}}</text></view></view>
     </view>
     <button wx:if="{{hasMore}}" class="btn ghost" loading="{{moreLoading}}" bindtap="more">加载更多</button>
   </block>

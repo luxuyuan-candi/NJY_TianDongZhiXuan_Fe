@@ -1,0 +1,13 @@
+.order-head{background:linear-gradient(125deg,#184d38,#287657);color:#fff;border-radius:28rpx;padding:34rpx;margin-bottom:20rpx}
+.status{background:rgba(255,255,255,.16);border-radius:40rpx;padding:8rpx 20rpx;font-size:24rpx}
+.sum{font-size:56rpx;font-weight:700;margin:10rpx 0 24rpx;word-break:break-all}
+.time{font-size:24rpx;color:#e2efe5}
+.number-row{gap:20rpx}
+.number{margin-top:6rpx;font-size:26rpx;word-break:break-all}
+.number-row .link{flex-shrink:0}
+.order-item{padding:24rpx 0;border-bottom:1rpx solid #e3ece6}
+.order-item:first-child{padding-top:0}
+.name{font-size:30rpx;font-weight:600;margin-bottom:6rpx}
+.subtotal,.total{flex-wrap:wrap;gap:12rpx;font-weight:600;margin-top:18rpx}
+.subtotal .muted{font-weight:400}
+.total .price{font-size:36rpx}

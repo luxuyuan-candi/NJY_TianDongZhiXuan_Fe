@@ -1,6 +1,5 @@
-.number,.amount{margin-top:12rpx}
-.number{word-break:break-all}
-.line{border-top:1rpx solid #edf2ee;margin-top:24rpx;padding-top:24rpx;font-weight:600}
-.line .muted{font-weight:400}
-.amount{flex-wrap:wrap;gap:8rpx}
-.line .price{font-size:34rpx}
+.number{margin-top:12rpx;word-break:break-all}
+.summary-name{margin:24rpx 0;font-size:30rpx;font-weight:600}
+.order-footer{border-top:1rpx solid #edf2ee;padding-top:22rpx;gap:12rpx;flex-wrap:wrap}
+.order-footer .price{font-size:34rpx}
+.order-footer .link{white-space:nowrap;margin-left:auto}
