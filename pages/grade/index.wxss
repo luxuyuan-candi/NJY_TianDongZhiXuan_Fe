@@ -13,6 +13,9 @@
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:12rpx 6rpx;padding:20rpx}
 .rule{font-size:24rpx;gap:12rpx}
 .rule text{flex-shrink:0}
-.rule:last-child text{background:#f8ebe7;color:#95412e}
+.rule.defect text{background:#fff0d6;color:#8c5214}
+.rule.other,.criteria{grid-column:1 / -1}
+.criteria{border-top:1rpx solid #e4ece6;padding-top:16rpx;color:#506a5d;line-height:1.65;font-size:24rpx}
+.rule.other text{background:#f8ebe7;color:#95412e}
 .actions .btn{border-radius:46rpx}
 .page{padding-bottom:calc(192rpx + env(safe-area-inset-bottom))}

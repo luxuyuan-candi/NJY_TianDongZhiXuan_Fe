@@ -131,6 +131,7 @@ test('grade readings align with image numbers, including legacy and rounded limi
     assert.deepEqual(result.data.item.readings.map(r=>r.diameter),['<1.000 厘米','>1.500 厘米','1.250 厘米','—'])
     assert.equal(result.data.item.readings[1].near,true)
     assert.equal(result.data.item.readings[2].number,3)
+    assert.equal(result.data.item.hasGrade4,false)
   }finally{api.get=original}
 })
 
@@ -151,4 +152,27 @@ test('profile separates personal records, links to each history and retries an u
     for(const r of p.data.records)p.navigate(event('',{url:r.url}))
     assert.deepEqual(navigation,['/pages/orders/index','/pages/sales/index','/pages/history/index','/pages/grade-history/index'])
   }finally{api.recordCount=original}
+})
+
+test('grade 4 shows defect reasons and diameters without diameter boundary warnings',async()=>{
+  const original=api.get
+  try{
+    const result=page('result')
+    result.onLoad({grade:'1',id:'g4'})
+    api.get=async()=>({status:'SUCCEEDED',counts:{'4':3},measurements:[
+      {grade:'4',defect:'irregular',diameterCm:1},
+      {grade:'4',defect:'broken',diameterCm:1.5},
+      {grade:'4',defect:'both',diameterCm:1.62}
+    ]})
+    await result.load()
+    const {readings,hasGrade4}=result.data.item
+    assert.equal(hasGrade4,true)
+    assert.deepEqual(readings.map(r=>r.reason),['异形','断根','异形且断根'])
+    assert.deepEqual(readings.map(r=>r.diameter),['1.000 厘米','1.500 厘米','1.620 厘米'])
+    assert.ok(readings.every(r=>r.label==='4 级'&&!r.near))
+    api.get=async()=>({status:'SUCCEEDED',counts:{'4':0},measurements:[{grade:'2',diameterCm:1.5}]})
+    await result.refresh()
+    assert.equal(result.data.item.hasGrade4,true)
+    assert.equal(result.data.item.readings[0].near,true)
+  }finally{api.get=original}
 })

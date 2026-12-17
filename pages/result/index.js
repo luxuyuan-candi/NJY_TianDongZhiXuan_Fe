@@ -1,18 +1,22 @@
 const api=require('../../services/index');const {run,go,toast}=require('../../utils/ui');
+const defectNames = {irregular:'异形', broken:'断根', both:'异形且断根'}
 function withMeasurements(item) {
   if (!item || !item.measurements) return item
   const readings = item.measurements.map((row,index) => {
     const cm = row.diameterCm
+    const fourth = row.grade === '4'
     const valid = row.grade !== '×' && typeof cm === 'number' && Number.isFinite(cm)
     const prefix = cm===1 && row.grade==='3' ? '<' : cm===1.5 && row.grade==='1' ? '>' : ''
     return {
       number:index+1,
       label:row.grade === '×' ? '非鲜天冬' : row.grade+' 级',
+      reason:fourth ? (defectNames[row.defect] || '异形或断根') : '',
       diameter:valid ? prefix+cm.toFixed(3)+' 厘米' : '—',
-      near:valid && (Math.abs(cm-1)<=.020001 || Math.abs(cm-1.5)<=.020001)
+      near:valid && !fourth && (Math.abs(cm-1)<=.020001 || Math.abs(cm-1.5)<=.020001)
     }
   })
-  return {...item,readings}
+  const hasGrade4 = !!(item.counts && item.counts['4'] != null)
+  return {...item,readings,hasGrade4}
 }
 Page({data:{loading:false,saving:false,error:'',item:null,pollError:''},onLoad(q){
    this.id=q.id

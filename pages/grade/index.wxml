@@ -15,12 +15,14 @@
     <button wx:if="{{image}}" class="btn submit" loading="{{saving}}" disabled="{{saving}}" bindtap="submit">开始辨别</button>
     <view wx:if="{{error}}" class="error-inline">{{error}}</view>
   </view>
-  <view class="section-head"><text class="section-title">分级标准</text><text class="muted">最大直径 · 厘米</text></view>
+  <view class="section-head"><text class="section-title">分级标准</text><text class="muted">1–3 级按最大直径（厘米）</text></view>
   <view class="panel rules">
     <view class="rule"><text>1</text>大于 1.5</view>
     <view class="rule"><text>2</text>1.0 至 1.5（含）</view>
     <view class="rule"><text>3</text>小于 1.0</view>
-    <view class="rule"><text>×</text>非鲜天冬</view>
+    <view class="rule defect"><text>4</text>异形或断根</view>
+    <view class="rule other"><text>×</text>非鲜天冬</view>
+    <view class="criteria">鲜天冬明显分叉、畸形、异常膨大或断根时，优先判为 4 级，仍显示估算直径。正常弯曲不算异形。</view>
   </view>
   <view class="muted tiny">照片测量为估算值，接近分级界限时请用实物复核。</view>
 </view>

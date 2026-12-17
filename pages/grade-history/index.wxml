@@ -4,7 +4,9 @@
   <block wx:if="{{!loading && !error}}">
     <view class="panel row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
       <image class="thumb" mode="aspectFill" src="{{item.resultImage || item.images[0]}}"/>
-      <view class="copy"><view>{{item.createdAt}}</view><view class="muted">{{item.statusLabel}}<text wx:if="{{item.measurements}}"> · 共 {{item.measurements.length}} 件</text></view></view>
+      <view class="copy"><view>{{item.createdAt}}</view><view class="muted">{{item.statusLabel}}<text wx:if="{{item.measurements}}"> · 共 {{item.measurements.length}} 件</text></view>
+        <view class="defect" wx:if="{{item.counts && item.counts['4']}}">4 级（异形或断根） {{item.counts['4']}} 件</view>
+      </view>
       <text class="chevron">›</text>
     </view>
     <button wx:if="{{hasMore}}" class="btn ghost" loading="{{busy}}" bindtap="more">加载更多</button>
