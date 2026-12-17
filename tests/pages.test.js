@@ -128,7 +128,7 @@ test('grade readings align with image numbers, including legacy and rounded limi
     const result=page('result')
     result.onLoad({grade:'1',id:'g'})
     await result.load()
-    assert.deepEqual(result.data.item.readings.map(r=>r.diameter),['<1.000 厘米','>1.500 厘米','1.250 厘米','—'])
+    assert.deepEqual(result.data.item.readings.map(r=>r.diameter),['<1.0 厘米','>1.5 厘米','1.3 厘米','—'])
     assert.equal(result.data.item.readings[1].near,true)
     assert.equal(result.data.item.readings[2].number,3)
     assert.equal(result.data.item.hasGrade4,false)
@@ -168,11 +168,30 @@ test('grade 4 shows defect reasons and diameters without diameter boundary warni
     const {readings,hasGrade4}=result.data.item
     assert.equal(hasGrade4,true)
     assert.deepEqual(readings.map(r=>r.reason),['异形','断根','异形且断根'])
-    assert.deepEqual(readings.map(r=>r.diameter),['1.000 厘米','1.500 厘米','1.620 厘米'])
+    assert.deepEqual(readings.map(r=>r.diameter),['1.0 厘米','1.5 厘米','1.6 厘米'])
     assert.ok(readings.every(r=>r.label==='4 级'&&!r.near))
     api.get=async()=>({status:'SUCCEEDED',counts:{'4':0},measurements:[{grade:'2',diameterCm:1.5}]})
     await result.refresh()
     assert.equal(result.data.item.hasGrade4,true)
     assert.equal(result.data.item.readings[0].near,true)
+  }finally{api.get=original}
+})
+
+test('new readings use whole millimetres without double rounding and warn near limits',async()=>{
+  const original=api.get
+  try{
+    api.get=async()=>({status:'SUCCEEDED',measurements:[
+      {grade:'3',diameterCm:.95,diameterMm:9},
+      {grade:'1',diameterCm:1.54,diameterMm:15},
+      {grade:'2',diameterCm:1.4,diameterMm:14},
+      {grade:'2',diameterCm:1.247,diameterMm:12},
+      {grade:'4',diameterCm:.95,diameterMm:10,defect:'broken'}
+    ]})
+    const result=page('result')
+    result.onLoad({grade:'1',id:'gm'})
+    await result.load()
+    const rows=result.data.item.readings
+    assert.deepEqual(rows.map(r=>r.diameter),['0.9 厘米','>1.5 厘米','1.4 厘米','1.2 厘米','1.0 厘米'])
+    assert.deepEqual(rows.map(r=>r.near),[true,true,true,false,false])
   }finally{api.get=original}
 })

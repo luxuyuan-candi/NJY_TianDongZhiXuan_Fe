@@ -25,7 +25,7 @@
       </view>
       <view class="muted tiny" wx:if="{{!item.numbered}}">此历史图片未标序号，明细按原记录顺序显示。</view>
     </block>
-    <view class="muted tiny">直径按照片可见宽度估算，1–3 级按舍入前的数值判定。</view>
+    <view class="muted tiny">直径按照片可见宽度估算，显示到 0.1 厘米（1 毫米）。1–3 级按舍入前的数值判定，临界样品请用卡尺复测。</view>
   </block>
   <view wx:elif="{{item.status === 'FAILED'}}" class="panel">
     <view class="error-inline">{{item.error}}</view>

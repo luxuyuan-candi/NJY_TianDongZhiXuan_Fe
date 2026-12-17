@@ -6,13 +6,15 @@ function withMeasurements(item) {
     const cm = row.diameterCm
     const fourth = row.grade === '4'
     const valid = row.grade !== '×' && typeof cm === 'number' && Number.isFinite(cm)
-    const prefix = cm===1 && row.grade==='3' ? '<' : cm===1.5 && row.grade==='1' ? '>' : ''
+    // Stored images from earlier releases have only a centimetre reading.
+    const mm = Number.isInteger(row.diameterMm) ? row.diameterMm : Math.round(cm * 10)
+    const prefix = mm===10 && row.grade==='3' ? '<' : mm===15 && row.grade==='1' ? '>' : ''
     return {
       number:index+1,
       label:row.grade === '×' ? '非鲜天冬' : row.grade+' 级',
       reason:fourth ? (defectNames[row.defect] || '异形或断根') : '',
-      diameter:valid ? prefix+cm.toFixed(3)+' 厘米' : '—',
-      near:valid && !fourth && (Math.abs(cm-1)<=.020001 || Math.abs(cm-1.5)<=.020001)
+      diameter:valid ? prefix+(mm/10).toFixed(1)+' 厘米' : '—',
+      near:valid && !fourth && (Math.abs(cm-1)<=.100001 || Math.abs(cm-1.5)<=.100001)
     }
   })
   const hasGrade4 = !!(item.counts && item.counts['4'] != null)
