@@ -10,7 +10,7 @@ function fixed(value) {
 function initial(rows = []) {
   return [1, 2, 3, 4].map(grade => {
     const row = rows.find(r => r.grade === grade)
-    return {grade, weight: row ? row.weight : '', price: row ? row.price : '', batchNo: row?.batchNo || ''}
+    return {grade, weight: row ? row.weight : '', price: row ? row.price : '', batchNo: row?.batchNo || '', qrUrl: row?.qrUrl || ''}
   })
 }
 function calculate(rows) {

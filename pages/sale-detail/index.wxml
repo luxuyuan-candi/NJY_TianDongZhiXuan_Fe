@@ -20,7 +20,7 @@
       <text class="link" wx:if="{{graded && !editing && item.status !== '已撤回'}}" bindtap="editGrades">修改分级</text>
     </view>
     <view wx:if="{{!graded && !editing}}">
-      <view class="grade-caption">{{item.status === '已撤回' ? '已撤回，暂无分级结果' : '按实收重量与单价登记，保存后自动生成各级批号。'}}</view>
+      <view class="grade-caption">{{item.status === '已撤回' ? '已撤回，暂无分级结果' : '按实收重量与单价登记，保存后自动生成各级批号和二维码。'}}</view>
       <button wx:if="{{item.status !== '已撤回'}}" class="btn" bindtap="editGrades">录入分级</button>
     </view>
     <block wx:else>
@@ -29,7 +29,7 @@
         <text class="recorder-name">{{recorder}}</text>
         <text wx:if="{{!graded}}" class="auto-badge">自动带出</text>
       </view>
-      <view class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : '点击批号即可复制，便于追溯。'}}</view>
+      <view class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : (item.status === '已撤回' ? '已撤回，暂停扫码查看。' : '点击批号复制，点击二维码查看追溯码。')}}</view>
       <view class="grade-grid grade-head"><text>等级</text><text>重量 (kg)</text><text>元/kg</text><text>小计 (元)</text></view>
       <view class="grade-line" wx:for="{{summary.lines}}" wx:key="grade" wx:for-item="line">
         <view class="grade-grid">
@@ -41,8 +41,11 @@
           <block wx:else><text>{{line.weight}}</text><text>{{line.price}}</text></block>
           <text>{{line.amount}}</text>
         </view>
-        <view class="batch" wx:if="{{line.batchNo}}" bindtap="copyBatch" data-number="{{line.batchNo}}">
-          <text>批号</text><text class="batch-no">{{line.batchNo}}</text><text class="copy">复制</text>
+        <view class="batch" wx:if="{{line.batchNo}}">
+          <view class="copy-batch" bindtap="copyBatch" data-number="{{line.batchNo}}">
+            <text class="batch-no">{{line.batchNo}}</text><text class="copy">复制</text>
+          </view>
+          <button wx:if="{{line.qrUrl && !editing && item.status !== '已撤回'}}" class="qr-open" data-index="{{index}}" bindtap="openQr">二维码</button>
         </view>
       </view>
       <view class="totals">
@@ -62,3 +65,17 @@
   <block wx:if="{{!editing}}"><button class="btn ghost" bindtap="call">联系种植户</button>
 <view class="button-row" wx:if="{{item.status !== '已完成' && item.status !== '已撤回'}}"><button class="btn ghost" data-status="待联系" bindtap="change" disabled="{{saving}}">待联系</button><button class="btn ghost" data-status="洽谈中" bindtap="change" disabled="{{saving}}">洽谈中</button><button class="btn" data-status="已完成" bindtap="change" disabled="{{saving}}">已完成</button></view>
 </block></block></block></view>
+<view wx:if="{{qr && management}}" class="qr-mask" bindtap="closeQr" catchtouchmove="stopTap">
+  <view class="qr-sheet" catchtap="stopTap">
+    <view class="qr-title">{{qr.grade}} 级 · {{qr.weight}} 公斤</view>
+    <view class="qr-subtitle">微信扫一扫，查看批次详情</view>
+    <view class="qr-box">
+      <image wx:if="{{qrState !== 'error'}}" src="{{qr.qrUrl}}" mode="aspectFit" data-number="{{qr.batchNo}}"
+        bindload="qrResult" binderror="qrResult" show-menu-by-longpress="{{true}}" bindtap="previewQr"/>
+      <text wx:if="{{qrState === 'loading'}}">正在加载二维码…</text>
+      <view wx:if="{{qrState === 'error'}}">二维码加载失败<view class="link" bindtap="retryQr">点击重试</view></view>
+    </view>
+    <view class="qr-hint">{{qrState === 'ready' ? '点击放大 · 长按保存图片' : qr.batchNo}}</view>
+    <button class="btn ghost" bindtap="closeQr">关闭</button>
+  </view>
+</view>

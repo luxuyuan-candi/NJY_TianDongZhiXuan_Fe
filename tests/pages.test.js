@@ -384,3 +384,42 @@ test('purchase recorder follows first admin only and is hidden from the seller',
   assert.equal(owner.data.recorder,'')
   assert.equal(owner.data.item.enteredBy,undefined)
 })
+
+test('batch QR picks only the requested saved grade and blocks owner, draft and withdrawn views',()=>{
+  const p=page('sale-detail')
+  const grades=[1,2,3,4].map(grade=>({grade,batchNo:'TD-'+grade,weight:'1.00',price:'2.00',qrUrl:'https://example.org/'+grade+'/qr.png'}))
+  const select=()=>p.openQr(event('',{index:2}))
+  p.showItem({grades})
+  select()
+  assert.equal(p.data.qr,null)
+  p.setData({management:true})
+  p.showItem({grades,status:'已撤回'})
+  select()
+  assert.equal(p.data.qr,null)
+  p.showItem({grades,status:'已完成'})
+  select()
+  assert.equal(p.data.qr.grade,3)
+  assert.equal(p.data.qr.qrUrl,grades[2].qrUrl)
+  assert.equal(p.data.qr.price,undefined)
+  const result=(number,type)=>p.qrResult({...event('',{number}),type})
+  result('TD-2','load')
+  assert.equal(p.data.qrState,'loading')
+  result('TD-3','error')
+  assert.equal(p.data.qrState,'error')
+  p.retryQr()
+  assert.equal(p.data.qrState,'loading')
+  result('TD-3','load')
+  const original=wx.previewImage
+  try {
+    let preview
+    wx.previewImage=o=>{preview=o}
+    p.previewQr()
+    assert.deepEqual(preview.urls,[grades[2].qrUrl])
+  } finally {wx.previewImage=original}
+  p.closeQr()
+  p.editGrades()
+  select()
+  assert.equal(p.data.qr,null)
+  const rows=require('../services/purchase').payload(p.data.summary.lines)
+  assert.deepEqual(Object.keys(rows[0]),['grade','weight','price'])
+})

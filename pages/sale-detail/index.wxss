@@ -26,3 +26,15 @@
 .recorder-label{color:#62786c;flex-shrink:0}
 .recorder-name{flex:1;min-width:0;word-break:break-all;color:#183f35;font-weight:600}
 .auto-badge{flex-shrink:0;padding:5rpx 14rpx;border-radius:24rpx;font-size:21rpx;color:#24694c;background:#edf7f1}
+.copy-batch{display:flex;align-items:center;flex:1;min-width:0;gap:10rpx;min-height:64rpx}
+.copy{flex-shrink:0}
+.qr-open{flex-shrink:0;background:#e3f2e9;color:#135c40;padding:0 18rpx;line-height:60rpx;font-size:24rpx;font-weight:600;border-radius:16rpx;margin:0}
+.qr-open::after{border:0}
+.qr-mask{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(6,32,24,.56)}
+.qr-sheet{width:610rpx;box-sizing:border-box;border-radius:36rpx;background:linear-gradient(#e7f7ec,#fff 26%);text-align:center;padding:38rpx 36rpx;color:#153f30}
+.qr-title{font-size:36rpx;font-weight:650}
+.qr-subtitle,.qr-hint{font-size:25rpx;color:#526d60;margin-top:12rpx}
+.qr-box{margin:22rpx auto 0;width:100%;height:545rpx;max-height:48vh;display:flex;align-items:center;justify-content:center;position:relative;font-size:26rpx}
+.qr-box image{position:absolute;left:0;top:0;width:100%;height:100%}
+.qr-box .link{padding:24rpx}
+.qr-hint{margin-bottom:28rpx}

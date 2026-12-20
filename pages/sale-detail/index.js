@@ -4,11 +4,11 @@ const purchase = require('../../services/purchase')
 
 Page({
   data: {loading:false,saving:false,error:'',item:null,isOwner:false,management:false,
-    editing:false,graded:false,recorder:'',summary:null,gradeError:'',conflict:false},
+    editing:false,graded:false,qr:null,qrState:'',recorder:'',summary:null,gradeError:'',conflict:false},
   onLoad(q) { this.setData({id:q.id,management:q.manage==='1'}) },
   onShow() {
     // Returning from preview or clipboard must not discard unsaved weights.
-    if (!this.data.editing) return this.load()
+    if (!this.data.editing && !this.data.qr) return this.load()
   },
   showItem(item) {
     const graded = !!item.grades?.length
@@ -18,7 +18,7 @@ Page({
     const recorder = graded
       ? (item.enteredBy || '历史未记录')
       : (item.pendingEnteredBy || this.currentAdmin)
-    this.setData({item,graded,recorder:this.data.management ? recorder : '',sourceChanged:!!changed,editing:false,gradeError:'',conflict:false,
+    this.setData({item,graded,qr:null,qrState:'',recorder:this.data.management ? recorder : '',sourceChanged:!!changed,editing:false,gradeError:'',conflict:false,
       summary:purchase.calculate(purchase.initial(item.grades))})
   },
   load() {
@@ -49,7 +49,7 @@ Page({
     if (summary.error) return this.setData({gradeError:summary.error})
     this.setData({saving:true,gradeError:''})
     try {
-      const message = graded ? '修改后各级沿用原批号。' : '保存后自动生成 4 个等级的批号。'
+      const message = graded ? '修改后沿用原批号和二维码。' : '保存后生成四级批号和专属二维码。'
       if (!await confirm('实收 '+summary.weight+' 公斤，合计 ¥'+summary.total+'。'+message)) return
       const data = await api.saveGrades(item.id,item.version,purchase.payload(summary.lines))
       this.showItem({...item,...data})
@@ -58,6 +58,25 @@ Page({
       this.setData({gradeError:e.message || '保存失败，请重试',conflict:['VERSION_CONFLICT','STATE_CONFLICT'].includes(e.code)})
     } finally { this.setData({saving:false}) }
   },
+  openQr(e) {
+    const {management,item,editing,summary} = this.data
+    if (!management || editing || item.status === '已撤回') return
+    const line = summary.lines[e.currentTarget.dataset.index]
+    if (!line?.qrUrl) return
+    const {batchNo,grade,weight,qrUrl} = line
+    this.setData({qr:{batchNo,grade,weight,qrUrl},qrState:'loading'})
+  },
+  qrResult(e) {
+    if (this.data.qr?.batchNo === e.currentTarget.dataset.number)
+      this.setData({qrState:e.type === 'load' ? 'ready' : 'error'})
+  },
+  retryQr() { this.setData({qrState:'loading'}) },
+  previewQr() {
+    const {qr,qrState} = this.data
+    if (qr && qrState === 'ready') wx.previewImage({current:qr.qrUrl,urls:[qr.qrUrl]})
+  },
+  closeQr() { this.setData({qr:null,qrState:''}) },
+  stopTap() {},
   copyBatch(e) { copy(e.currentTarget.dataset.number) },
   async change(e) {
     if (this.data.editing || this.data.saving) return
