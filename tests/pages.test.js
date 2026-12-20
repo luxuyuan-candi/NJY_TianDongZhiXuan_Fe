@@ -195,3 +195,192 @@ test('new readings use whole millimetres without double rounding and warn near l
     assert.deepEqual(rows.map(r=>r.near),[true,true,true,false,false])
   }finally{api.get=original}
 })
+
+test('purchase editor creates four stable lots, preserves fractional prices and hides them from owner',async()=>{
+  await api.demoIdentity('demo-admin')
+  const detail=page('sale-detail')
+  detail.onLoad({id:'sale-demo',manage:'1'})
+  await detail.load()
+  detail.editGrades()
+  const input=(index,field,value)=>detail.inputGrade(event(value,{index,field}))
+  input(0,'weight','2.01')
+  await detail.saveGrades()
+  assert.match(detail.data.gradeError,/单价/)
+  input(0,'price','1.50')
+  input(3,'weight','4')
+  input(3,'price','6.5')
+  assert.equal(detail.data.summary.total,'29.02')
+  assert.equal(detail.data.summary.weight,'6.01')
+  nextConfirm=false
+  await detail.saveGrades()
+  assert.equal(detail.data.graded,false)
+  nextConfirm=true
+  await detail.saveGrades()
+  const codes=detail.data.item.grades.map(r=>r.batchNo)
+  assert.equal(new Set(codes).size,4)
+  await detail.change(event('',{status:'已完成'}))
+  detail.editGrades()
+  input(0,'price','2.00')
+  await detail.onShow()
+  await detail.saveGrades()
+  assert.equal(detail.data.summary.total,'30.02')
+  assert.deepEqual(detail.data.item.grades.map(r=>r.batchNo),codes)
+  const list=page('sales')
+  list.onLoad({manage:'1'})
+  for (const keyword of ['张师傅','内江市东兴区','2026-12-20',codes[3].toLowerCase()]) {
+    list.input(event(keyword))
+    await list.load()
+    assert.equal(list.data.visible.length,1)
+  }
+  assert.match(list.data.visible[0].match,/4 级/)
+  await list.date(event('2026-12-21'))
+  assert.equal(list.data.visible.length,0)
+  await list.reset()
+  assert.equal(list.data.visible.length,1)
+  await api.demoIdentity('demo-user')
+  assert.equal((await api.get('sales','sale-demo')).grades,undefined)
+  await assert.rejects(api.saveGrades('sale-demo',3,[]),/管理员/)
+})
+test('later purchase search takes priority and failed grade save preserves edits',async()=>{
+  const list=page('sales')
+  list.onLoad({manage:'1'})
+  const original=api.purchases
+  let finish
+  try {
+    api.purchases=({q})=>q ? Promise.resolve({items:[],total:0}) : new Promise(resolve=>finish=resolve)
+    const first=list.load()
+    list.input(event('张'))
+    await list.load()
+    finish({items:[{name:'old'}],total:1})
+    await first
+    assert.equal(list.data.total,0)
+  } finally {api.purchases=original}
+  await api.demoIdentity('demo-admin')
+  const detail=page('sale-detail')
+  detail.onLoad({id:'sale-demo',manage:'1'})
+  await detail.load()
+  detail.editGrades()
+  detail.inputGrade(event('4',{index:1,field:'weight'}))
+  detail.inputGrade(event('25',{index:1,field:'price'}))
+  await api.saleStatus('sale-demo','洽谈中')
+  await detail.saveGrades()
+  assert.match(detail.data.gradeError,/更新/)
+  assert.equal(detail.data.summary.total,'100.00')
+  assert.equal(detail.data.editing,true)
+})
+
+test('legacy purchase service ignoring supplyDate filters all pages, counts and resets accurately',async()=>{
+  const p=page('sales')
+  p.onLoad({manage:'1'})
+  const data=Array.from({length:44},(_,i)=>({
+    id:String(i), name:i===43?'陈女士':'张师傅', status:i===42?'已完成':'待联系',
+    supplyDate:i<20?'2026-12-19':'2026-12-20'
+  }))
+  const original=api.purchases
+  const requests=[]
+  // The deployed service only understands q and pagination, and omits grades.
+  api.purchases=async({page,q,pageSize=20})=>{
+    requests.push(page)
+    const rows=data.filter(x=>!q || x.name.includes(q) || x.supplyDate.includes(q))
+    return {items:rows.slice((page-1)*pageSize,page*pageSize),total:rows.length,pageSize}
+  }
+  try {
+    await p.date(event('2026-12-20'))
+    assert.equal(p.data.total,24)
+    assert.equal(p.data.visible.length,20)
+    assert.ok(p.data.visible.every(r=>r.supplyDate==='2026-12-20'))
+    const count=requests.length
+    await p.next()
+    assert.equal(requests.length,count)
+    assert.equal(p.data.visible.length,24)
+    assert.equal(p.data.more,false)
+    await p.date(event('2026-12-21'))
+    assert.equal(p.data.total,0)
+    assert.deepEqual(p.data.visible,[])
+    p.input(event('张'))
+    await p.choose(event('',{name:'已完成'}))
+    await p.date(event('2026-12-20'))
+    assert.deepEqual(p.data.visible.map(r=>r.id),['42'])
+    await p.clearDate()
+    assert.equal(p.data.keyword,'张')
+    assert.equal(p.data.tab,'已完成')
+    assert.equal(p.data.supplyDate,'')
+    assert.equal(p.data.total,1)
+    await p.reset()
+    assert.equal(p.data.total,44)
+    assert.equal(p.data.visible[0].id,'0')
+  } finally { api.purchases=original }
+})
+test('supply date uses server pagination when supported and ignores late results',async()=>{
+  const p=page('sales')
+  p.onLoad({manage:'1'})
+  const original=api.purchases
+  const calls=[]
+  let release
+  api.purchases=async({page,supplyDate})=>{
+    calls.push([page,supplyDate])
+    if (supplyDate==='2026-12-10') return new Promise(resolve=>{ release=resolve })
+    return {items:[{id:'new',supplyDate,grades:[]}],total:21,pageSize:20}
+  }
+  try {
+    const stale=p.date(event('2026-12-10'))
+    await p.date(event('2026-12-11'))
+    release({items:[{id:'old',supplyDate:'2026-12-10'}],total:30,pageSize:20})
+    await stale
+    assert.deepEqual(calls,[[1,'2026-12-10'],[1,'2026-12-11']])
+    assert.equal(p.data.total,21)
+    assert.equal(p.data.visible[0].id,'new')
+    assert.equal(p.data.more,true)
+  } finally { api.purchases=original }
+})
+
+test('legacy date filter checks exact dates beyond 100 matches and excludes dates in an address',async()=>{
+  const p=page('sales')
+  p.onLoad({manage:'1'})
+  const original=api.purchases
+  const rows=Array.from({length:128},(_,i)=>({
+    id:String(i),address:'基地 2026-12-20',supplyDate:i===127?'2026-12-20':'2026-12-19'
+  }))
+  try {
+    api.purchases=async({page,pageSize=20})=>({
+      items:rows.slice((page-1)*pageSize,page*pageSize),total:rows.length
+    })
+    await p.date(event('2026-12-20'))
+    assert.equal(p.data.total,1)
+    assert.equal(p.data.visible[0].id,'127')
+    assert.equal(p.data.more,false)
+  } finally { api.purchases=original }
+})
+
+test('purchase recorder follows first admin only and is hidden from the seller',async()=>{
+  await api.demoIdentity('demo-admin')
+  const p=page('sale-detail')
+  p.onLoad({id:'sale-demo',manage:'1'})
+  await p.load()
+  p.editGrades()
+  assert.equal(p.data.recorder,'基地管理员')
+  p.inputGrade(event('2',{index:0,field:'weight'}))
+  p.inputGrade(event('10',{index:0,field:'price'}))
+  await p.saveGrades()
+  assert.equal(p.data.item.enteredBy,'基地管理员')
+  await api.profile({name:'新的昵称'})
+  await api.demoIdentity('demo-super')
+  await p.load()
+  p.editGrades()
+  assert.equal(p.data.recorder,'基地管理员')
+  p.inputGrade(event('20',{index:0,field:'price'}))
+  await p.saveGrades()
+  assert.equal(p.data.recorder,'基地管理员')
+  const list=page('sales')
+  list.onLoad({manage:'1'})
+  await list.load()
+  assert.equal(list.data.visible[0].enteredBy,'基地管理员')
+  p.showItem({...p.data.item,enteredBy:null})
+  assert.equal(p.data.recorder,'历史未记录')
+  await api.demoIdentity('demo-user')
+  const owner=page('sale-detail')
+  owner.onLoad({id:'sale-demo'})
+  await owner.load()
+  assert.equal(owner.data.recorder,'')
+  assert.equal(owner.data.item.enteredBy,undefined)
+})

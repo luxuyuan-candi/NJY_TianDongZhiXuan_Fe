@@ -1,1 +1,15 @@
-/* Shared design tokens and layouts are defined in app.wxss. */
+.purchase-search{margin:30rpx 0 0;padding:20rpx}
+.query-line{display:flex;align-items:center;border:1rpx solid #d8e6dd;background:#f6f9f6;border-radius:42rpx;padding:7rpx 8rpx 7rpx 24rpx}
+.query-line input{flex:1;min-width:0;font-size:26rpx;height:64rpx}
+.query-line button{width:120rpx;margin:0;border-radius:36rpx;background:#196448;color:#fff;line-height:64rpx;font-size:26rpx;padding:0}
+.query-options{display:flex;align-items:center;gap:20rpx;padding:22rpx 10rpx 4rpx;color:#196448;font-size:24rpx}
+.query-options picker{flex:1;min-width:0;font-weight:600}
+.date-filter{display:flex;align-items:center;gap:14rpx;min-height:66rpx;padding:0 16rpx;border-radius:16rpx;background:#f1f6f3;color:#395d4d}
+.date-filter.selected{background:#e2f3e8;color:#116344}
+.date-arrow{width:12rpx;height:12rpx;margin:0 6rpx 6rpx auto;border-right:3rpx solid currentColor;border-bottom:3rpx solid currentColor;transform:rotate(45deg)}
+.clear-date{padding:14rpx 0}
+.grade-status{display:flex;align-items:center;justify-content:space-between;border-top:1rpx solid #edf2ee;margin-top:24rpx;padding-top:20rpx;font-size:24rpx;color:#186443;font-weight:600;gap:10rpx}
+.grade-status .batch-hit{font-size:21rpx;word-break:break-all}
+.grade-status .arrow{white-space:nowrap;color:#648375;font-weight:400}
+.location{word-break:break-all}
+.sale-info{flex:1;min-width:0}

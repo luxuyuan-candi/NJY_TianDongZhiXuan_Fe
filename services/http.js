@@ -52,6 +52,14 @@ const api={
  async list(type,management=false){const route='/'+(management&&type!=='users'?'admin/':'')+paths[type];const auth=management||['sales','diagnoses','users'].includes(type);let page=1;const all=[];while(true){const d=await request('GET',route,{page,pageSize:100},auth);all.push(...d.items.map(normal));if(all.length>=d.total||!d.items.length)break;page++}return all},
  async get(type,id,management=false){return normal(await request('GET','/'+(management?'admin/':'')+paths[type]+'/'+encodeURIComponent(id),null,management||['sales','diagnoses'].includes(type)))},
  async save(type,form){const body={...form};const business={products:'product',sales:'purchase',lands:'land',articles:'article',experts:'expert'}[type];if(business){body.fileIds=[];for(const src of form.images||[])body.fileIds.push(await uploadImage(src,business));if(type==='articles'){body.bodyFileIds=[];for(const src of form.bodyImages||[])body.bodyFileIds.push(await uploadImage(src,'article'))}delete body.images;delete body.bodyImages}if(type==='products'){const cats=await api.list('categories');body.categoryId=cats.find(c=>c.name===form.category)?.id;delete body.category}const path='/'+(type==='sales'?'':'admin/')+paths[type]+(form.id?'/'+encodeURIComponent(form.id):'');const idem=businessKey('save:'+type,body);const value=await request(form.id?'PATCH':'POST',path,body,true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(value)},
+ async purchases({q, supplyDate, status, page, pageSize=20}) {
+   const data = await request('GET','/admin/purchases',{q, supplyDate, status, page, pageSize},true)
+   return {...data, items:data.items.map(normal)}
+ },
+ async saveGrades(id, version, grades) {
+   const data = await request('PATCH','/admin/purchases/'+encodeURIComponent(id)+'/grades',{version,grades},true)
+   return {...data,updatedAt:time(data.updatedAt)}
+ },
  async saleStatus(id,status){let current;try{current=await api.get('sales',id)}catch(e){current=await api.get('sales',id,true)}const me=await api.me();if(current.owner===me.id&&(status==='已撤回'||(status==='待联系'&&current.status==='已撤回')))return request('POST','/purchases/'+id+'/'+(status==='已撤回'?'withdraw':'resubmit'),{version:current.version},true);return request('PATCH','/admin/purchases/'+id+'/status',{version:current.version,status},true)},
  async service(){return request('GET','/customer-service')},async saveService(value){return request('PATCH','/admin/customer-service',value,true)},
  async grade(src) {

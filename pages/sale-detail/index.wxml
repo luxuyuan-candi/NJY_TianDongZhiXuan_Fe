@@ -1,1 +1,64 @@
-<view class="page"><page-state loading="{{loading}}" error="{{error}}" bindretry="load"/><block wx:if="{{item && !loading && !error}}"><view class="row"><view class="page-title">{{item.category}}</view><text class="tag">{{item.status}}</text></view><view class="muted">发布于 {{item.createdAt}}</view><scroll-view scroll-x class="section" style="white-space:nowrap"><image wx:for="{{item.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" style="display:inline-block;width:420rpx;height:320rpx;border-radius:20rpx;margin-right:20rpx" data-src="{{item}}" bindtap="preview"/></scroll-view><view class="summary"><view class="panel"><view class="metric">{{item.weight}}</view><text class="muted tiny">公斤 · 预计重量</text></view><view class="panel"><view class="metric">{{item.price}}</view><text class="muted tiny">元/公斤 · 预售价</text></view></view><view class="panel"><view class="field-row"><text class="field-name">联系人</text><text class="field-value">{{item.name}}</text></view><view class="field-row"><text class="field-name">联系电话</text><text class="field-value">{{item.phone}}</text></view><view class="field-row"><text class="field-name">所在地</text><text class="field-value">{{item.region[0]}} {{item.region[1]}} {{item.region[2]}}</text></view><view class="field-row"><text class="field-name">详细地址</text><text class="field-value">{{item.address}}</text></view><view class="field-row"><text class="field-name">可供货日期</text><text class="field-value">{{item.supplyDate}}</text></view></view><view class="notice">修改资料保留当前联系状态。撤回后可重新提交，状态回到“待联系”。</view><view class="button-row" wx:if="{{isOwner && item.status !== '已完成'}}"><button class="btn ghost" bindtap="edit">修改资料</button><button wx:if="{{item.status !== '已撤回'}}" class="btn danger" data-status="已撤回" bindtap="change" disabled="{{saving}}">撤回信息</button><button wx:else class="btn" data-status="待联系" bindtap="change" disabled="{{saving}}">重新提交</button></view><block wx:if="{{management}}"><button class="btn ghost" bindtap="call">联系种植户</button><view class="button-row" wx:if="{{item.status !== '已完成' && item.status !== '已撤回'}}"><button class="btn ghost" data-status="待联系" bindtap="change" disabled="{{saving}}">待联系</button><button class="btn ghost" data-status="洽谈中" bindtap="change" disabled="{{saving}}">洽谈中</button><button class="btn" data-status="已完成" bindtap="change" disabled="{{saving}}">已完成</button></view></block></block></view>
+<view class="page"><page-state loading="{{loading}}" error="{{error}}" bindretry="load"/><block wx:if="{{item && !loading && !error}}">
+<view class="row">
+<view class="page-title">{{item.category}}</view><text class="tag">{{item.status}}</text></view>
+<view class="muted">发布于 {{item.createdAt}}</view><scroll-view scroll-x class="section" style="white-space:nowrap"><image wx:for="{{item.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" style="display:inline-block;width:420rpx;height:320rpx;border-radius:20rpx;margin-right:20rpx" data-src="{{item}}" bindtap="preview"/></scroll-view>
+<view class="summary">
+<view class="panel">
+<view class="metric">{{item.weight}}</view><text class="muted tiny">公斤 · 预计重量</text></view>
+<view class="panel">
+<view class="metric">{{item.price}}</view><text class="muted tiny">元/公斤 · 预售价</text></view></view>
+<view class="panel">
+<view class="field-row"><text class="field-name">联系人</text><text class="field-value">{{item.name}}</text></view>
+<view class="field-row"><text class="field-name">联系电话</text><text class="field-value">{{item.phone}}</text></view>
+<view class="field-row"><text class="field-name">所在地</text><text class="field-value">{{item.region[0]}} {{item.region[1]}} {{item.region[2]}}</text></view>
+<view class="field-row"><text class="field-name">详细地址</text><text class="field-value">{{item.address}}</text></view>
+<view class="field-row"><text class="field-name">可供货日期</text><text class="field-value">{{item.supplyDate}}</text></view></view>
+<view wx:if="{{!management && item.status !== '已完成'}}" class="notice">修改资料保留当前联系状态。撤回后可重新提交，状态回到“待联系”。</view>
+<view class="button-row" wx:if="{{isOwner && !management && item.status !== '已完成'}}"><button class="btn ghost" bindtap="edit">修改资料</button><button wx:if="{{item.status !== '已撤回'}}" class="btn danger" data-status="已撤回" bindtap="change" disabled="{{saving}}">撤回信息</button><button wx:else class="btn" data-status="待联系" bindtap="change" disabled="{{saving}}">重新提交</button></view><block wx:if="{{management}}">
+  <view class="panel grading">
+    <view class="row"><text class="section-title">收购分级</text>
+      <text class="link" wx:if="{{graded && !editing && item.status !== '已撤回'}}" bindtap="editGrades">修改分级</text>
+    </view>
+    <view wx:if="{{!graded && !editing}}">
+      <view class="grade-caption">{{item.status === '已撤回' ? '已撤回，暂无分级结果' : '按实收重量与单价登记，保存后自动生成各级批号。'}}</view>
+      <button wx:if="{{item.status !== '已撤回'}}" class="btn" bindtap="editGrades">录入分级</button>
+    </view>
+    <block wx:else>
+      <view class="recorder">
+        <text class="recorder-label">录入人</text>
+        <text class="recorder-name">{{recorder}}</text>
+        <text wx:if="{{!graded}}" class="auto-badge">自动带出</text>
+      </view>
+      <view class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : '点击批号即可复制，便于追溯。'}}</view>
+      <view class="grade-grid grade-head"><text>等级</text><text>重量 (kg)</text><text>元/kg</text><text>小计 (元)</text></view>
+      <view class="grade-line" wx:for="{{summary.lines}}" wx:key="grade" wx:for-item="line">
+        <view class="grade-grid">
+          <text class="level {{line.grade===4 ? 'four' : ''}}">{{line.grade}} 级</text>
+          <block wx:if="{{editing}}">
+            <input type="digit" maxlength="9" value="{{line.weight}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="weight" bindinput="inputGrade"/>
+            <input type="digit" maxlength="9" value="{{line.price}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="price" bindinput="inputGrade"/>
+          </block>
+          <block wx:else><text>{{line.weight}}</text><text>{{line.price}}</text></block>
+          <text>{{line.amount}}</text>
+        </view>
+        <view class="batch" wx:if="{{line.batchNo}}" bindtap="copyBatch" data-number="{{line.batchNo}}">
+          <text>批号</text><text class="batch-no">{{line.batchNo}}</text><text class="copy">复制</text>
+        </view>
+      </view>
+      <view class="totals">
+<view>实收重量 (kg)<text>{{summary.weight}}</text></view>
+<view>收购合计 (元)<text>¥{{summary.total}}</text></view></view>
+      <view class="source" wx:if="{{sourceChanged}}">首次分级时的供货信息<view>{{item.batchSource.name}} · {{item.batchSource.category}} · {{item.batchSource.supplyDate}}</view>
+        <view>{{item.batchSource.region[0]}}{{item.batchSource.region[1]}}{{item.batchSource.region[2]}}{{item.batchSource.address}}</view>
+      </view>
+      <view class="grade-error" wx:if="{{gradeError}}">{{gradeError}}</view>
+      <view class="grade-actions" wx:if="{{editing}}">
+        <button class="btn ghost cancel" disabled="{{saving}}" bindtap="cancelGrades">取消</button>
+        <button wx:if="{{conflict}}" class="btn" bindtap="load">重新加载</button>
+        <button wx:else class="btn" disabled="{{saving}}" loading="{{saving}}" bindtap="saveGrades">{{graded ? '保存修改' : '保存并生成批号'}}</button>
+      </view>
+    </block>
+  </view>
+  <block wx:if="{{!editing}}"><button class="btn ghost" bindtap="call">联系种植户</button>
+<view class="button-row" wx:if="{{item.status !== '已完成' && item.status !== '已撤回'}}"><button class="btn ghost" data-status="待联系" bindtap="change" disabled="{{saving}}">待联系</button><button class="btn ghost" data-status="洽谈中" bindtap="change" disabled="{{saving}}">洽谈中</button><button class="btn" data-status="已完成" bindtap="change" disabled="{{saving}}">已完成</button></view>
+</block></block></block></view>

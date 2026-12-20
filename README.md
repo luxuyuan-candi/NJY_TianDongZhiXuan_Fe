@@ -1,6 +1,6 @@
 # 天冬智选微信小程序前端
 
-原生微信小程序，1.0.11 注册 23 条路由（含仅 mock 启用的演示页）。当前 config.js 中 mock=false，数据连接到 https://www.njwjxy.cn:30443/tiandong/api，购物车仍在当前设备本地保存。
+原生微信小程序，注册 23 条路由（含仅 mock 启用的演示页）。当前 config.js 中 mock=false，数据连接到 https://www.njwjxy.cn:30443/tiandong/api，购物车仍在当前设备本地保存。
 
 ## 运行与上传
 
@@ -12,7 +12,7 @@
 
 services/http.js 是真实服务适配器；services/mock.js 仅用于明确切换 mock=true 的本地开发和自动测试，不在真实接口失败时自动回退为模拟数据。
 
-assets 保存静态宣传插画与短片；商品、土地、资讯、专家和客服数据由后端管理。初始商品内容为可编辑示例，真实联系电话需要管理员配置。
+assets 保存首页宣传图及其他本地图片，宣传片从 MinIO 加载；商品、土地、资讯、专家和客服数据由后端管理。初始商品内容为可编辑示例，真实联系电话需要管理员配置。
 
 ## 验证
 
@@ -28,13 +28,21 @@ assets 保存静态宣传插画与短片；商品、土地、资讯、专家和�
 
 使用经审查的 [Anthropic frontend-design 技能](https://github.com/anthropics/skills/tree/main/skills/frontend-design) 指导视觉改造；本地已安装。插画源码 scripts/brand-assets.js，通过 node scripts/brand-assets.js 可重新生成 assets/botanical.png。不依赖远程字体、组件库或图片服务。
 
-首页新素材由内置 image_gen 生成：assets/hero-generated-v2.jpg，以及 icon-land/scan/expert-generated-v2.png。精确提示词保存在 scripts/imagegen-prompts.json，生成后压缩为本地素材并保留图标 alpha。商品详情与购物车共用 components/quantity-stepper；不再直接输入数量，按 1 公斤加减，以整数百分之一公斤计算并限制起订量/库存，边界按钮禁用。
+首页服务图标 icon-land/scan/expert-generated-v2.png 由 image_gen 生成。精确提示词保存在 scripts/imagegen-prompts.json，生成后压缩为本地素材并保留图标 alpha。商品详情与购物车共用 components/quantity-stepper；不再直接输入数量，按 1 公斤加减，以整数百分之一公斤计算并限制起订量/库存，边界按钮禁用。
 
 商品、资讯与咨询样例的新配图原件位于 scripts/generated-samples，已上传独立 MinIO 文件并更新线上样例和本地 mock 种子引用。此目录随 scripts 被排除出小程序代码包，页面通过文件服务公开 URL 加载，避免增加主包体积。新图为生成的演示素材，旧引用备份保存在工作区私密运维目录。
 
 商品详情中的“购物车”按钮打开底部浮层，不跳转页面。浮层使用同一购物车服务与数量组件，支持勾选、数量加减、库存校验、确认删除及参考金额刷新，关闭后留在当前商品；底部导航仍可进入完整购物车。浮层错误独立展示，不覆盖商品详情。
 
 商品详情“客服”按钮同样打开底部浮层，读取当前客服电话、微信与服务时间，支持拨打与复制，缺少联系方式时按钮禁用；与购物车浮层互斥显示，关闭后保留当前商品。
+
+## 1.0.14 更新
+
+- 收购分级只读显示录入人。未分级时预览 pendingEnteredBy，首次保存由服务端记录管理员昵称或角色及识别码。提交只传 version、grades。管理列表、详情与修改页面展示 enteredBy，历史缺失时显示“历史未记录”。修改不改变录入人，个人出售页不展示。
+
+- 首页使用用户提供的 assets/tiandong-home.jpg 和「寻找种植基地」文案。首页与关于页共用「走进天冬」。config.js 中的 video 指向公开 MinIO 宣传片，手动播放，旧封面、旧插图和演示短片不再打入主包。
+- 管理员从「我的 → 收购管理」按出售人、供货地、供货时间、批号搜索，选定供货日期后立即刷新总数和列表，每页 20 条。清除日期保留关键词和状态，重置恢复全部。旧服务缺少筛选能力时分批取回候选记录，按日期和状态精确过滤后分页。详情页按 1 至 4 级填写公斤数和元/公斤，每级金额四舍五入到分后合计。至少一级有重量，有重量时必须填正单价。首次保存生成四个可复制批号。已完成可补录和纠错，已撤回只读。
+- 个人出售接口不展示分级或收购价。依赖后端 0003 迁移、授权和收购服务 c35b646 或兼容的后续版本。测试用 node --test tests/*.test.js 和 node scripts/check.js。
 
 ## 1.0.13 更新
 

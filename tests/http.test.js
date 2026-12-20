@@ -54,3 +54,22 @@ test('profile counts all order pages and uses owner totals for independent recor
   assert.equal(await service.recordCount('diagnoses'),101)
   assert.equal(await service.recordCount('grades'),102)
 })
+
+test('admin purchases send filters, page and version to the protected endpoints',async()=>{
+ const a=api()
+ const filters={q:'基地',supplyDate:'2026-12-20',status:'已完成',page:2}
+ requests=[()=>({data:{openid:'admin'}}),o=>{
+   assert.ok(o.url.endsWith('/admin/purchases'))
+   assert.deepEqual(o.data,{...filters,pageSize:20})
+   assert.equal(o.header['X-Openid'],'admin')
+   return {data:{items:[],total:20}}
+ },o=>{
+   assert.ok(o.url.endsWith('/admin/purchases/a/grades'))
+   assert.equal(o.method,'PATCH')
+   assert.equal(o.header['X-Openid'],'admin')
+   assert.deepEqual(o.data,{version:5,grades:[]})
+   return {data:{version:6}}
+ }]
+ await a.purchases(filters)
+ assert.equal((await a.saveGrades('a',5,[])).version,6)
+})

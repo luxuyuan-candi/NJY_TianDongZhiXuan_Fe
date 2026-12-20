@@ -3,6 +3,9 @@
   "libVersion": "trial",
   "packOptions": {
     "ignore": [
+      {"type": "file", "value": "assets/demo.mp4"},
+      {"type": "file", "value": "assets/hero.png"},
+      {"type": "file", "value": "assets/hero-generated-v2.jpg"},
       {
         "type": "folder",
         "value": "node_modules"

@@ -1,3 +1,4 @@
+const purchase = require('./purchase')
 const seed = require('./seed')
 const orders = require('./orders')
 const config = require('../config')
@@ -8,6 +9,7 @@ function db() { return wx.getStorageSync(key) || clone(seed) }
 function write(data) { wx.setStorageSync(key, data) }
 function current(data = db()) { const id = wx.getStorageSync(config.storagePrefix + 'identity') || 'demo-user'; return data.users.find(u => u.id === id) || data.users[0] }
 function admin(data) { if (!['管理员', '超级管理员'].includes(current(data).role)) throw Error('此操作需要管理员权限') }
+function recorder(user) { return (user.name || '').trim() || user.role + ' · ' + user.id.toUpperCase().slice(-8) }
 function superuser(data) { if (current(data).role !== '超级管理员') throw Error('此操作需要超级管理员权限') }
 function publicItem(type, item) { return type === 'products' ? item.status === '上架' : type === 'articles' ? item.status === '发布' : true }
 function stamp() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }
@@ -55,7 +57,13 @@ const api = {
   if (management) admin(data)
   if (type === 'users') superuser(data)
   let rows = data[type]
-  if (type === 'sales') rows = rows.filter(r => management || r.owner === current(data).id)
+  if (type === 'sales') rows = rows.filter(r => management || r.owner === current(data).id).map(row => {
+    const {grades, batchSource, enteredBy, pendingEnteredBy, ...sale} = row
+    if (!management) return sale
+    const entry = grades?.length ? {enteredBy:enteredBy || null}
+      : sale.status==='已撤回' ? {} : {pendingEnteredBy:recorder(current(data))}
+    return {...sale, version:sale.version || 1, grades:grades || [], batchSource, ...entry}
+  })
   else if (type === 'diagnoses') rows = rows.filter(r => r.owner === current(data).id)
   else if (!management) rows = rows.filter(r => publicItem(type, r))
   return clone(rows)
@@ -66,17 +74,41 @@ const api = {
   if (type === 'sales') { if (old && old.owner !== current(data).id) throw Error('只能编辑本人的出售信息'); if (old && old.status === '已完成') throw Error('已完成信息不可修改') }
   else { admin(data); if (!['products', 'lands', 'articles', 'experts', 'categories'].includes(type)) throw Error('此类型不可编辑') }
   validate(type, item, data); item.id = item.id || stamp()
-  if (type === 'sales') Object.assign(item, { owner: current(data).id, status: old ? old.status : '待联系', createdAt: old ? old.createdAt : date(), updatedAt: date() })
+  if (type === 'sales') Object.assign(item, { grades: old?.grades, batchSource: old?.batchSource, enteredBy: old?.enteredBy, version: old ? (old.version || 1)+1 : 1, owner: current(data).id, status: old ? old.status : '待联系', createdAt: old ? old.createdAt : date(), updatedAt: date() })
   if (type === 'articles') item.date = old ? old.date : date().slice(0, 10)
   if (type === 'categories' && old && old.name !== item.name) data.products.forEach(p => { if (p.category === old.name) p.category = item.name })
   if (old) data[type] = data[type].map(r => r.id === item.id ? item : r); else data[type].unshift(item)
-  write(data); return clone(item)
+  write(data); return type==='sales' ? api.get(type,item.id) : clone(item)
+ },
+ async purchases({q, supplyDate, status, page}) {
+   const all=await api.list('sales',true)
+   const rows=all.filter(r => (!status || r.status===status) && (!supplyDate || r.supplyDate===supplyDate)
+     && [r.name,r.region.join('')+r.address,r.supplyDate,...r.grades.map(g=>g.batchNo)].some(s=>s.toUpperCase().includes(q.trim().toUpperCase())))
+   return {items:rows.slice((page-1)*20,page*20),total:rows.length,page,pageSize:20}
+ },
+ async saveGrades(id, version, grades) {
+   const data=db()
+   admin(data)
+   const s=data.sales.find(x=>x.id===id)
+   if (!s || s.status==='已撤回') throw Error('记录不存在或已撤回')
+   if ((s.version||1)!==version) throw Error('资料已更新，请重新加载')
+   if (grades.length!==4 || grades.some((g,i)=>g.grade!==i+1)) throw Error('请提交 1 至 4 级分级结果')
+   const prefix='TD'+date().slice(0,10).replace(/-/g,'')+'-'+stamp().toUpperCase()
+   const lines=purchase.calculate(purchase.payload(grades)).lines
+   if (!s.grades?.length) s.enteredBy=recorder(current(data))
+   s.grades=lines.map((g,i)=>({...g,batchNo:s.grades?.[i]?.batchNo || prefix+'-'+g.grade}))
+   const {name,region,address,supplyDate,category}=s
+   s.batchSource=s.batchSource||{name,region,address,supplyDate,category}
+   s.version=version+1
+   s.updatedAt=date()
+   write(data)
+   return clone({grades:s.grades,version:s.version,updatedAt:s.updatedAt,batchSource:s.batchSource,enteredBy:s.enteredBy || null})
  },
  async saleStatus(id, status) {
   const data = db(); const s = data.sales.find(x => x.id === id); if (!s) throw Error('记录不存在')
   if (status === '已撤回' || (status === '待联系' && s.status === '已撤回')) { if (s.owner !== current(data).id || s.status === '已完成') throw Error('无法修改此记录') }
   else { admin(data); if (!['待联系', '洽谈中', '已完成'].includes(status) || ['已撤回', '已完成'].includes(s.status)) throw Error('当前状态无法更新') }
-  s.status = status; s.updatedAt = date(); write(data)
+  s.version = (s.version || 1)+1; s.status = status; s.updatedAt = date(); write(data)
  },
  async service() { return clone(db().service) },
  async saveService(value) { const data = db(); admin(data); required(value, ['phone', 'wechat', 'hours']); if (!phone(value.phone)) throw Error('客服电话格式不正确'); data.service = clone(value); write(data) },
