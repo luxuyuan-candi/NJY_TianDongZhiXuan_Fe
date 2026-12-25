@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="quote-top">
+    <view class="quote-label">天冬智选 · 每日行情</view>
+    <view class="quote-title">{{management ? '每日价格管理' : '今日天冬参考价'}}</view>
+    <picker wx:if="{{management}}" mode="date" value="{{day}}" bindchange="selectDay" disabled="{{loading || saving}}">
+      <view class="pick-day">{{day}}　切换日期 ›</view>
+    </picker>
+    <view wx:else class="quote-date">{{day}}</view>
+  </view>
+  <page-state loading="{{loading}}" error="{{error}}" bindretry="retry"/>
+  <block wx:if="{{!loading && !error}}">
+    <view class="panel quote-card">
+      <view class="row quote-head"><text>收购等级</text><text>参考价（元 / 公斤）</text></view>
+      <view class="row quote-row" wx:for="{{values}}" wx:key="index">
+        <view><text class="quote-num">{{index+1}}</text>{{index+1}} 级</view>
+        <input wx:if="{{management}}" type="digit" maxlength="9" value="{{item}}" placeholder="请输入单价" disabled="{{saving || conflict}}" data-index="{{index}}" bindinput="input"/>
+        <text wx:else class="quote-value">{{item ? '¥ '+item : '—'}}</text>
+      </view>
+    </view>
+    <view class="quote-note">{{management ? '按北京时间生效，四个等级一起保存。' : version ? '实际收购单价以本人出售详情中的分级结果为准。' : '今日价格暂未发布'}}</view>
+    <block wx:if="{{management}}">
+      <view wx:if="{{formError}}" class="notice warning">{{formError}}</view>
+      <button wx:if="{{conflict}}" class="btn" bindtap="retry">重新加载</button>
+      <button wx:else class="btn" loading="{{saving}}" disabled="{{saving || !dirty}}" bindtap="save">保存四级价格</button>
+    </block>
+  </block>
+</view>

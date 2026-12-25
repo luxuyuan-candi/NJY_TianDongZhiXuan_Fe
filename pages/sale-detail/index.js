@@ -11,7 +11,8 @@ Page({
     if (!this.data.editing && !this.data.qr) return this.load()
   },
   showItem(item) {
-    const graded = !!item.grades?.length
+    const grades = this.data.management ? item.grades : item.ownerGrades
+    const graded = !!grades?.length
     const source = item.batchSource
     const changed = source && (['name','address','supplyDate','category'].some(k=>source[k]!==item[k])
       || source.region.join('')!==item.region.join(''))
@@ -19,7 +20,7 @@ Page({
       ? (item.enteredBy || '历史未记录')
       : (item.pendingEnteredBy || this.currentAdmin)
     this.setData({item,graded,qr:null,qrState:'',recorder:this.data.management ? recorder : '',sourceChanged:!!changed,editing:false,gradeError:'',conflict:false,
-      summary:purchase.calculate(purchase.initial(item.grades))})
+      summary:purchase.calculate(purchase.initial(grades))})
   },
   load() {
     return run(this,async()=>{

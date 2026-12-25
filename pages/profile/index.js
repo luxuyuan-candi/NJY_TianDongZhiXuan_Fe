@@ -20,7 +20,7 @@ Page({
       {name:'病虫智诊',icon:'scan',url:'/pages/diagnosis/index'},
       {name:'智能辨别',icon:'grade',url:'/pages/grade/index'}
     ],
-    tools:[{name:'商品管理',icon:'bag',type:'products'},{name:'商品分类',icon:'grid',type:'categories'},{name:'收购管理',icon:'sell',url:'/pages/sales/index?manage=1'},{name:'土地管理',icon:'land',type:'lands'},{name:'资讯管理',icon:'news',type:'articles'},{name:'专家管理',icon:'expert',type:'experts'},{name:'客服配置',icon:'service',url:'/pages/editor/index?type=service'}]
+    tools:[{name:'商品管理',icon:'bag',type:'products'},{name:'商品分类',icon:'grid',type:'categories'},{name:'收购管理',icon:'sell',url:'/pages/sales/index?manage=1'},{name:'每日价格',icon:'sell',url:'/pages/prices/index?manage=1'},{name:'基地管理',icon:'land',type:'lands'},{name:'资讯管理',icon:'news',type:'articles'},{name:'专家管理',icon:'expert',type:'experts'},{name:'客服配置',icon:'service',url:'/pages/editor/index?type=service'}]
   },
   onShow(){syncTab(this);return this.load()},
   async load(){

@@ -8,3 +8,10 @@
 .home-page .link{font-size:25rpx;font-weight:500}
 .home-page .industry-services,.home-page .trade-actions{margin-top:20rpx}
 .page{padding-bottom:calc(192rpx + env(safe-area-inset-bottom))}
+
+.market{display:flex;align-items:center;margin-top:22rpx;padding:0 24rpx;border-radius:22rpx;height:90rpx;background:linear-gradient(100deg,#e3f3e5,#fffdf6);border:1rpx solid #dceade;white-space:nowrap}
+.market-title{font-size:26rpx;color:#175a3d;font-weight:650;border-right:2rpx solid #bdd7c5;padding-right:20rpx}
+.market-ticker,.market-empty{min-width:0;flex:1;height:80rpx;line-height:80rpx}
+.market-line,.market-empty{font-size:24rpx;color:#485f53;text-align:center}
+.market-value{margin:0 6rpx 0 16rpx;font-size:31rpx;font-weight:700;color:#a64c21;font-variant-numeric:tabular-nums}
+.market-all{font-size:24rpx;color:#206947}

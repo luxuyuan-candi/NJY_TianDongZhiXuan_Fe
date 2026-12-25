@@ -31,6 +31,13 @@ async function uploadImage(src,business){
 }
 const countPaths = {sales:'/purchases', diagnoses:'/diagnoses', grades:'/diagnoses/grade/tasks'}
 const api={
+ dailyPrices(day) {
+   return day ? request('GET','/admin/purchases/prices/'+encodeURIComponent(day),null,true)
+     : request('GET','/purchases/prices/today')
+ },
+ savePrices(day,version,prices) {
+   return request('PUT','/admin/purchases/prices/'+encodeURIComponent(day),{version,prices},true)
+ },
  async recordCount(type) {
    if (type !== 'orders') {
      const data = await request('GET',countPaths[type],{page:1,pageSize:1},true)
@@ -51,7 +58,7 @@ const api={
  async profile(form){const body={name:form.name||'',phone:form.phone||''};if(form.avatar&&(!form.avatar.startsWith('http')||form.avatar.startsWith('http://tmp')||form.avatar.startsWith('https://tmp')))body.avatarFileId=await uploadImage(form.avatar,'avatar');return request('PATCH','/users/me',body,true)},
  async list(type,management=false){const route='/'+(management&&type!=='users'?'admin/':'')+paths[type];const auth=management||['sales','diagnoses','users'].includes(type);let page=1;const all=[];while(true){const d=await request('GET',route,{page,pageSize:100},auth);all.push(...d.items.map(normal));if(all.length>=d.total||!d.items.length)break;page++}return all},
  async get(type,id,management=false){return normal(await request('GET','/'+(management?'admin/':'')+paths[type]+'/'+encodeURIComponent(id),null,management||['sales','diagnoses'].includes(type)))},
- async save(type,form){const body={...form};const business={products:'product',sales:'purchase',lands:'land',articles:'article',experts:'expert'}[type];if(business){body.fileIds=[];for(const src of form.images||[])body.fileIds.push(await uploadImage(src,business));if(type==='articles'){body.bodyFileIds=[];for(const src of form.bodyImages||[])body.bodyFileIds.push(await uploadImage(src,'article'))}delete body.images;delete body.bodyImages}if(type==='products'){const cats=await api.list('categories');body.categoryId=cats.find(c=>c.name===form.category)?.id;delete body.category}const path='/'+(type==='sales'?'':'admin/')+paths[type]+(form.id?'/'+encodeURIComponent(form.id):'');const idem=businessKey('save:'+type,body);const value=await request(form.id?'PATCH':'POST',path,body,true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(value)},
+ async save(type,form){const body={...form};delete body.ownerGrades;const business={products:'product',sales:'purchase',lands:'land',articles:'article',experts:'expert'}[type];if(business){body.fileIds=[];for(const src of form.images||[])body.fileIds.push(await uploadImage(src,business));if(type==='articles'){body.bodyFileIds=[];for(const src of form.bodyImages||[])body.bodyFileIds.push(await uploadImage(src,'article'))}delete body.images;delete body.bodyImages}if(type==='products'){const cats=await api.list('categories');body.categoryId=cats.find(c=>c.name===form.category)?.id;delete body.category}const path='/'+(type==='sales'?'':'admin/')+paths[type]+(form.id?'/'+encodeURIComponent(form.id):'');const idem=businessKey('save:'+type,body);const value=await request(form.id?'PATCH':'POST',path,body,true,{'Idempotency-Key':idem.value});pendingKeys.delete(idem.cache);return normal(value)},
  async purchases({q, supplyDate, status, page, pageSize=20}) {
    const data = await request('GET','/admin/purchases',{q, supplyDate, status, page, pageSize},true)
    return {...data, items:data.items.map(normal)}

@@ -73,3 +73,20 @@ test('admin purchases send filters, page and version to the protected endpoints'
  await a.purchases(filters)
  assert.equal((await a.saveGrades('a',5,[])).version,6)
 })
+
+test('today is public, date selection and price writes send admin identity',async()=>{
+ const a=api(), day='2026-12-20', prices=['21','16','11','8']
+ store.set('tdzx:v1:live:openid','admin')
+ requests=[()=>({data:{prices:[]}}),()=>({data:{version:0}}),()=>({data:{version:1,prices}})]
+ await a.dailyPrices()
+ await a.dailyPrices(day)
+ await a.savePrices(day,0,prices)
+ assert.ok(calls[0].url.endsWith('/purchases/prices/today'))
+ assert.equal(calls[0].header['X-Openid'],undefined)
+ for(const call of calls.slice(1)){
+   assert.ok(call.url.endsWith('/admin/purchases/prices/'+day))
+   assert.equal(call.header['X-Openid'],'admin')
+ }
+ assert.equal(calls[2].method,'PUT')
+ assert.deepEqual(calls[2].data,{version:0,prices})
+})

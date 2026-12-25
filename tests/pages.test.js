@@ -5,7 +5,7 @@ const api=require('../services');function page(name){let def;global.Page=d=>{def
 async function settle(p){for(let i=0;i<100&&p.data.loading;i++)await new Promise(setImmediate);assert.equal(p.data.loading,false)}
 function event(value,dataset={}){return {detail:{value},currentTarget:{dataset}}}beforeEach(()=>{store.clear();navigation=[];nextConfirm=true});
 test('home loads prices; catalog category and keyword filters work',async()=>{let home=page('index');await home.load();assert.equal(home.data.error,'');assert.equal(home.data.products.length,3);assert.equal(home.data.products[0].priceLabel,'22.00');let list=page('catalog');list.onLoad({type:'products'});await list.load();list.choose(event('',{name:'干天冬'}));assert.equal(list.data.visible.length,1);list.input(event('贵州'));assert.equal(list.data.visible.length,0);list.choose(event('',{name:'全部'}));assert.equal(list.data.visible.length,1)});
-test('search finds all four entity types and honors result tabs',async()=>{let p=page('search');await p.load();for(const [keyword,type] of [['天冬','products'],['土地','lands'],['陈老师','experts'],['冬季','articles']]){p.input(event(keyword));p.search();assert.ok(p.data.visible.some(g=>g.type===type),keyword)}p.choose(event('',{name:'商品'}));assert.equal(p.data.visible.length,0);p.input(event('天冬'));p.search();assert.equal(p.data.visible.length,1);assert.equal(p.data.visible[0].type,'products')});
+test('search finds all four entity types and honors result tabs',async()=>{let p=page('search');await p.load();for(const [keyword,type] of [['天冬','products'],['向阳种植合作社','lands'],['陈老师','experts'],['冬季','articles']]){p.input(event(keyword));p.search();assert.ok(p.data.visible.some(g=>g.type===type),keyword)}p.choose(event('',{name:'商品'}));assert.equal(p.data.visible.length,0);p.input(event('天冬'));p.search();assert.equal(p.data.visible.length,1);assert.equal(p.data.visible[0].type,'products')});
 test('detail selection adds the chosen specification to cart; cart totals only valid rows',async()=>{let detail=page('detail');detail.onLoad({type:'products',id:'p1'});await detail.load();detail.specChange(event('',{index:1}));assert.equal(detail.data.spec.name,'普通中果');assert.equal(detail.data.quantity,'10');await detail.add();assert.equal(detail.data.saving,false);let cart=page('cart');await cart.load();assert.equal(cart.data.total,'220.00');await cart.all();assert.equal(cart.data.total,'0.00');await cart.all();assert.equal(cart.data.total,'220.00');nextConfirm=false;await cart.remove(event('',{id:cart.data.rows[0].id}));assert.equal(cart.data.rows.length,1);nextConfirm=true;await cart.remove(event('',{id:cart.data.rows[0].id}));assert.equal(cart.data.rows.length,0)});
 test('sale editor saves own data without overwriting profile and retains state',async()=>{let p=page('editor');p.onLoad({type:'sales',id:'sale-demo'});await settle(p);assert.equal(p.data.fields.length,9);p.input(event('李师傅',{key:'name'}));p.input(event('18.50',{key:'price'}));await p.save();assert.equal(p.data.error,'');assert.equal((await api.get('sales','sale-demo')).name,'李师傅');assert.equal((await api.me()).name,'');assert.ok(navigation.includes('back'))});
 test('sale editor rejects missing fields and keeps the form',async()=>{let p=page('editor');p.onLoad({type:'sales'});await settle(p);p.input(event('保留输入',{key:'name'}));await p.save();assert.match(p.data.error,/请填写/);assert.equal(p.data.form.name,'保留输入');assert.equal(p.data.saving,false);assert.equal(navigation.length,0)});
@@ -218,6 +218,8 @@ test('purchase editor creates four stable lots, preserves fractional prices and 
   await detail.saveGrades()
   const codes=detail.data.item.grades.map(r=>r.batchNo)
   assert.equal(new Set(codes).size,4)
+  assert.match(codes[0],/^TD\d{8}-01-S1$/)
+  assert.equal(codes[3],codes[0].replace(/S1$/,'S4'))
   await detail.change(event('',{status:'已完成'}))
   detail.editGrades()
   input(0,'price','2.00')
@@ -239,6 +241,16 @@ test('purchase editor creates four stable lots, preserves fractional prices and 
   assert.equal(list.data.visible.length,1)
   await api.demoIdentity('demo-user')
   assert.equal((await api.get('sales','sale-demo')).grades,undefined)
+  const mine=page('sale-detail')
+  mine.onLoad({id:'sale-demo'})
+  await mine.load()
+  assert.equal(mine.data.isOwner,true)
+  assert.equal(mine.data.graded,true)
+  assert.equal(mine.data.summary.total,'30.02')
+  assert.equal(mine.data.summary.lines[0].price,'2.00')
+  assert.equal(mine.data.summary.lines[0].batchNo,'')
+  mine.editGrades()
+  assert.equal(mine.data.editing,false)
   await assert.rejects(api.saveGrades('sale-demo',3,[]),/管理员/)
 })
 test('later purchase search takes priority and failed grade save preserves edits',async()=>{
@@ -422,4 +434,58 @@ test('batch QR picks only the requested saved grade and blocks owner, draft and 
   assert.equal(p.data.qr,null)
   const rows=require('../services/purchase').payload(p.data.summary.lines)
   assert.deepEqual(Object.keys(rows[0]),['grade','weight','price'])
+})
+
+test('daily quote editor, public ticker and read-only view share four prices for today',async()=>{
+  const home=page('index'), view=page('prices'), edit=page('prices')
+  try {
+    await home.refreshPrices()
+    assert.equal(home.data.quoteMessage,'今日价格暂未发布')
+    edit.onLoad({manage:'1'})
+    await edit.onShow()
+    assert.match(edit.data.error,/管理员/)
+    await api.demoIdentity('demo-admin')
+    await edit.retry()
+    const day=edit.data.day
+    edit.input(event('20.356',{index:0}))
+    await edit.save()
+    assert.match(edit.data.formError,/两位/)
+    const prices=['20.50','14.00','10.00','5.00']
+    prices.forEach((value,index)=>edit.input(event(value,{index})))
+    await edit.save()
+    assert.equal(edit.data.version,1)
+    await assert.rejects(api.savePrices(day,0,prices),/已变更/)
+    await edit.selectDay(event('2037-01-02'))
+    assert.equal(edit.data.version,0)
+    await api.demoIdentity('demo-user')
+    await home.refreshPrices()
+    assert.deepEqual(home.data.prices,prices)
+    view.onLoad({})
+    await view.onShow()
+    assert.deepEqual(view.data.values,prices)
+    view.input(event('1',{index:0}))
+    assert.equal(view.data.values[0],'20.50')
+    await assert.rejects(api.savePrices(day,1,prices),/管理员/)
+  } finally {home.onUnload();view.onUnload();edit.onUnload()}
+})
+
+test('base directory supports district and operator lookup, calls the base contact',async()=>{
+  const p=page('catalog')
+  p.onLoad({type:'lands'})
+  await p.load()
+  assert.equal(p.data.title,'种植基地')
+  for (const q of ['东兴区','向阳种植合作社']) {
+    p.input(event(q))
+    assert.equal(p.data.visible.length,1)
+  }
+  const detail=page('detail')
+  detail.setData({type:'lands',id:'l1'})
+  await detail.load()
+  const original=wx.makePhoneCall
+  let called
+  try {
+    wx.makePhoneCall=o=>{called=o.phoneNumber}
+    detail.call()
+    assert.equal(called,'13800000001')
+  } finally {wx.makePhoneCall=original}
 })

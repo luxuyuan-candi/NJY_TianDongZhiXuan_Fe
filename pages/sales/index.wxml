@@ -27,11 +27,12 @@
 <view class="divider"/>
 <view class="row start"><image class="record-image" src="{{item.images[0]}}" mode="aspectFill"/>
 <view class="sale-info">
-<view>{{item.name}} · ¥{{item.price}}/公斤</view>
+<view>{{item.name}} · 预售价 ¥{{item.price}}/公斤</view>
 <view class="muted tiny location">{{item.region[1]}} {{item.region[2]}} {{management ? item.address : ''}}</view>
 <view class="muted tiny">供货日期 {{item.supplyDate}}</view></view></view>
 <view class="muted tiny" style="margin-top:20rpx">更新于 {{item.updatedAt}}</view>
     <view wx:if="{{management && item.graded}}" class="muted tiny location">录入人　{{item.enteredBy || '历史未记录'}}</view>
+    <view wx:if="{{!management}}" class="grade-status"><text>出售详情与收购分级</text><text class="arrow">查看 ›</text></view>
     <view wx:if="{{management}}" class="grade-status">
       <text wx:if="{{item.match}}" class="batch-hit">{{item.match}}</text>
       <text wx:elif="{{item.graded}}">已分级 · {{item.actual}} 公斤</text>

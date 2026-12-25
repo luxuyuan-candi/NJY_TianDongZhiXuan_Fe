@@ -6,8 +6,8 @@ module.exports = {
  ],
  categories: [{ id: 'c1', name: '鲜天冬', description: '鲜采天冬' }, { id: 'c2', name: '干天冬', description: '干燥天冬产品' }],
  lands: [
-  { id: 'l1', name: '内江向阳坡地 · 连片种植基地', images: ['/assets/land.png'], region: ['四川省', '内江市', '东兴区'], address: '示范种植区 01 号（模拟地址）', area: '65', price: '800', years: '5', type: '租赁', status: '可咨询', description: '土层深厚，排水条件良好。适种情况需结合现场勘察确认。', facilities: '通村道路、灌溉水源' },
-  { id: 'l2', name: '山间生态地块 · 土地流转', images: ['/assets/herb-field.png'], region: ['贵州省', '遵义市', '汇川区'], address: '演示基地 02 号', area: '32', price: '600', years: '3', type: '流转', status: '已流转', description: '连片地块，已完成流转，保留展示供参考。', facilities: '' }
+  { id:'l1', name:'向阳天冬种植基地', images:['/assets/land.png'], region:['四川省','内江市','东兴区'], operator:'向阳种植合作社（演示）', area:'65', contact:'张老师', phone:'13800000001' },
+  { id:'l2', name:'山间生态种植基地', images:['/assets/herb-field.png'], region:['贵州省','遵义市','汇川区'], operator:'山间家庭农场（演示）', area:'32', contact:'李老师', phone:'13800000002' }
  ],
  articles: [
   { id: 'a1', name: '从一株天冬开始，认识道地草本', images: ["https://www.njwjxy.cn:30443/tiandong-minio/public-assets/images/article/2026/12/0fc157e773a7496f82260b9d5a9a550c.jpg"], summary: '走进天冬种植基地，了解生长环境与产业故事。', body: '从选地到田间管理，每一步都需要结合当地土壤、气候与水源条件。\n\n天冬智选希望让种植信息与产业服务更容易连接。\n\n本篇为演示资讯，后续由公司维护真实内容。', status: '发布', date: '2026-12-05' },
@@ -20,5 +20,5 @@ module.exports = {
  users: [{ id: 'demo-user', name: '', phone: '', avatar: '', role: '普通用户' }, { id: 'demo-admin', name: '基地管理员', role: '管理员', phone: '', avatar: '' }, { id: 'demo-super', name: '公司负责人', role: '超级管理员', phone: '', avatar: '' }],
  sales: [{ id: 'sale-demo', owner: 'demo-user', name: '张师傅', phone: '13800000002', category: '鲜天冬', weight: '350', price: '23.00', region: ['四川省', '内江市', '东兴区'], address: '演示种植基地 03 号', supplyDate: '2026-12-20', images: ['/assets/herb-fresh.png'], status: '待联系', createdAt: '2026-12-05 09:30', updatedAt: '2026-12-05 09:30' }],
  diagnoses: [],
- service: { phone: '4000000000', wechat: 'tdzx_demo_service', hours: '周一至周日 09:00—18:00', description: '欢迎咨询天冬产品、收购与土地信息。当前联系方式为模拟数据。' }
+ service: { phone: '4000000000', wechat: 'tdzx_demo_service', hours: '周一至周日 09:00—18:00', description: '欢迎咨询天冬产品、收购与基地信息。当前联系方式为模拟数据。' }
 }

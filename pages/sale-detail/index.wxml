@@ -14,22 +14,24 @@
 <view class="field-row"><text class="field-name">详细地址</text><text class="field-value">{{item.address}}</text></view>
 <view class="field-row"><text class="field-name">可供货日期</text><text class="field-value">{{item.supplyDate}}</text></view></view>
 <view wx:if="{{!management && item.status !== '已完成'}}" class="notice">修改资料保留当前联系状态。撤回后可重新提交，状态回到“待联系”。</view>
-<view class="button-row" wx:if="{{isOwner && !management && item.status !== '已完成'}}"><button class="btn ghost" bindtap="edit">修改资料</button><button wx:if="{{item.status !== '已撤回'}}" class="btn danger" data-status="已撤回" bindtap="change" disabled="{{saving}}">撤回信息</button><button wx:else class="btn" data-status="待联系" bindtap="change" disabled="{{saving}}">重新提交</button></view><block wx:if="{{management}}">
+<view class="button-row" wx:if="{{isOwner && !management && item.status !== '已完成'}}"><button class="btn ghost" bindtap="edit">修改资料</button><button wx:if="{{item.status !== '已撤回'}}" class="btn danger" data-status="已撤回" bindtap="change" disabled="{{saving}}">撤回信息</button><button wx:else class="btn" data-status="待联系" bindtap="change" disabled="{{saving}}">重新提交</button></view><block wx:if="{{management || isOwner}}">
+  <view class="notice" wx:if="{{!management && !graded}}">暂无收购分级结果</view>
+  <block wx:if="{{management || graded}}">
   <view class="panel grading">
-    <view class="row"><text class="section-title">收购分级</text>
-      <text class="link" wx:if="{{graded && !editing && item.status !== '已撤回'}}" bindtap="editGrades">修改分级</text>
+    <view class="row"><text class="section-title">{{management ? '收购分级' : '收购分级结果'}}</text>
+      <text class="link" wx:if="{{management && graded && !editing && item.status !== '已撤回'}}" bindtap="editGrades">修改分级</text>
     </view>
     <view wx:if="{{!graded && !editing}}">
       <view class="grade-caption">{{item.status === '已撤回' ? '已撤回，暂无分级结果' : '按实收重量与单价登记，保存后自动生成各级批号和二维码。'}}</view>
       <button wx:if="{{item.status !== '已撤回'}}" class="btn" bindtap="editGrades">录入分级</button>
     </view>
     <block wx:else>
-      <view class="recorder">
+      <view wx:if="{{management}}" class="recorder">
         <text class="recorder-label">录入人</text>
         <text class="recorder-name">{{recorder}}</text>
         <text wx:if="{{!graded}}" class="auto-badge">自动带出</text>
       </view>
-      <view class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : (item.status === '已撤回' ? '已撤回，暂停扫码查看。' : '点击批号复制，点击二维码查看追溯码。')}}</view>
+      <view wx:if="{{management}}" class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : (item.status === '已撤回' ? '已撤回，暂停扫码查看。' : '点击批号复制，点击二维码查看追溯码。')}}</view>
       <view class="grade-grid grade-head"><text>等级</text><text>重量 (kg)</text><text>元/kg</text><text>小计 (元)</text></view>
       <view class="grade-line" wx:for="{{summary.lines}}" wx:key="grade" wx:for-item="line">
         <view class="grade-grid">
@@ -41,7 +43,7 @@
           <block wx:else><text>{{line.weight}}</text><text>{{line.price}}</text></block>
           <text>{{line.amount}}</text>
         </view>
-        <view class="batch" wx:if="{{line.batchNo}}">
+        <view class="batch" wx:if="{{management && line.batchNo}}">
           <view class="copy-batch" bindtap="copyBatch" data-number="{{line.batchNo}}">
             <text class="batch-no">{{line.batchNo}}</text><text class="copy">复制</text>
           </view>
@@ -62,7 +64,7 @@
       </view>
     </block>
   </view>
-  <block wx:if="{{!editing}}"><button class="btn ghost" bindtap="call">联系种植户</button>
+  </block><block wx:if="{{management && !editing}}"><button class="btn ghost" bindtap="call">联系种植户</button>
 <view class="button-row" wx:if="{{item.status !== '已完成' && item.status !== '已撤回'}}"><button class="btn ghost" data-status="待联系" bindtap="change" disabled="{{saving}}">待联系</button><button class="btn ghost" data-status="洽谈中" bindtap="change" disabled="{{saving}}">洽谈中</button><button class="btn" data-status="已完成" bindtap="change" disabled="{{saving}}">已完成</button></view>
 </block></block></block></view>
 <view wx:if="{{qr && management}}" class="qr-mask" bindtap="closeQr" catchtouchmove="stopTap">

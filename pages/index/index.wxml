@@ -1,6 +1,16 @@
 <view class="page home-page">
-  <view class="search-box home-search" bindtap="search" hover-class="pressed"><text class="search-symbol"></text><text class="muted">搜索天冬产品、土地、专家</text><text class="search-hint">搜索</text></view>
+  <view class="search-box home-search" bindtap="search" hover-class="pressed"><text class="search-symbol"></text><text class="muted">搜索天冬产品、基地、专家</text><text class="search-hint">搜索</text></view>
   <view class="home-hero" data-url="/pages/video/index" bindtap="navigate" hover-class="pressed"><image class="hero-generated" src="/assets/tiandong-home.jpg" mode="aspectFill"/><view class="home-hero-copy"><view class="hero-kicker">天冬智选</view><view class="home-hero-title">好天冬<view>从产地出发</view></view><view class="hero-video-link"><text class="play-triangle">▶</text> 走进天冬</view></view></view>
+  <view class="market" bindtap="navigate" data-url="/pages/prices/index" hover-class="pressed">
+    <view class="market-title">今日参考价</view>
+    <swiper wx:if="{{prices.length}}" class="market-ticker" vertical autoplay circular interval="3000" duration="450" disable-touch>
+      <swiper-item wx:for="{{prices}}" wx:key="index">
+        <view class="market-line">{{index+1}} 级<text class="market-value">¥{{item}}</text><text> / 公斤</text></view>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="market-empty">{{quoteMessage}}</view>
+    <view class="market-all">全部 ›</view>
+  </view>
   <view class="trade-actions"><view class="trade-tile buy-tile" data-url="/pages/catalog/index?type=products" bindtap="navigate" hover-class="pressed"><view class="trade-heading">买天冬<text class="trade-arrow">›</text></view><view class="trade-note">查看在售商品</view><image class="trade-icon" src="/assets/icon-bag.png"/></view><view class="trade-tile sell-tile" data-url="/pages/sales/index" bindtap="navigate" hover-class="pressed"><view class="trade-heading">卖天冬<text class="trade-arrow">›</text></view><view class="trade-note">发布出售信息</view><image class="trade-icon" src="/assets/icon-sell.png"/></view></view>
   <view class="industry-services"><block wx:for="{{entries}}" wx:key="name"><view wx:if="{{index > 1}}" class="industry-entry" data-url="{{item.url}}" bindtap="navigate" hover-class="pressed"><view class="industry-icon"><image src="/assets/icon-{{item.icon}}-generated-v2.png" mode="aspectFit"/></view><text>{{item.name}}</text><text class="industry-note">{{index === 2 ? '寻找种植基地' : index === 3 ? '观察植株健康' : '联系产业专家'}}</text></view></block></view>
   <page-state loading="{{loading}}" error="{{error}}" bindretry="load"/>
