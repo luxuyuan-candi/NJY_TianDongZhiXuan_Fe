@@ -1,3 +1,6 @@
 @import "../../styles/common.wxss";
 .btn::after,.media-remove::after{border:0}
 .btn,.media-remove{margin:0;line-height:1.5}
+
+.base-operator,.base-area{font-size:26rpx;line-height:1.55;white-space:normal;overflow-wrap:anywhere;margin:10rpx 0;color:#587062}
+.base-area{color:#185239;font-weight:600}

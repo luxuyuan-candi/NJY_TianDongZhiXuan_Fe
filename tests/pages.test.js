@@ -489,3 +489,21 @@ test('base directory supports district and operator lookup, calls the base conta
     assert.equal(called,'13800000001')
   } finally {wx.makePhoneCall=original}
 })
+
+test('directory bases allow unknown contacts and preserve descriptive area',async()=>{
+  await api.demoIdentity('demo-admin')
+  const get=api.get
+  try {
+    api.get=async()=>({id:'import',name:'示范片区',directory:{sequence:1},region:['四川省','内江市','东兴区'],
+      area:'每村约1000亩',contact:'',phone:'',operator:'',images:[]})
+    const p=page('editor')
+    p.setData({type:'lands'})
+    p.id='import'
+    await p.load()
+    const fields=Object.fromEntries(p.data.fields.map(field=>[field.key,field]))
+    assert.equal(fields.area.type,'text')
+    for(const key of ['area','operator','phone','contact']) assert.equal(fields[key].required,false)
+    assert.equal(fields.name.required,true)
+    assert.equal(p.data.form.area,'每村约1000亩')
+  } finally {api.get=get}
+})

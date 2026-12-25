@@ -11,7 +11,7 @@ function current(data = db()) { const id = wx.getStorageSync(config.storagePrefi
 function admin(data) { if (!['管理员', '超级管理员'].includes(current(data).role)) throw Error('此操作需要管理员权限') }
 function recorder(user) { return (user.name || '').trim() || user.role + ' · ' + user.id.toUpperCase().slice(-8) }
 function superuser(data) { if (current(data).role !== '超级管理员') throw Error('此操作需要超级管理员权限') }
-function publicItem(type, item) { return type === 'lands' ? !!(item.operator && item.contact && item.phone) : type === 'products' ? item.status === '上架' : type === 'articles' ? item.status === '发布' : true }
+function publicItem(type, item) { return type === 'lands' ? !!(item.directory || (item.operator && item.contact && item.phone)) : type === 'products' ? item.status === '上架' : type === 'articles' ? item.status === '发布' : true }
 function stamp() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7) }
 const number = (v, zero = false) => /^(0|[1-9]\d*)(\.\d{1,2})?$/.test(String(v)) && (zero ? Number(v) >= 0 : Number(v) > 0)
 const phone = v => /^(1\d{10}|0\d{2,3}-?\d{7,8}|400-?\d{3}-?\d{4})$/.test(v)
@@ -27,10 +27,10 @@ function validate(type, item, data) {
   const names = new Set()
   item.specs.forEach(s => { required(s, ['name']); if (names.has(s.name.trim())) throw Error('规格名称不能重复'); names.add(s.name.trim()); if (!number(s.price) || !number(s.min) || !number(s.stock, true)) throw Error('请检查价格、起订量和库存（最多两位小数）'); s.id = s.id || stamp() })
  } else if (type === 'lands') {
-  required(item, ['name', 'operator', 'contact', 'phone']); region(item)
+  required(item, item.directory ? ['name'] : ['name', 'operator', 'contact', 'phone']); region(item)
   if (item.images?.length) images(item)
-  if (!number(item.area)) throw Error('种植面积须大于 0，最多两位小数')
-  if (!phone(item.phone)) throw Error('电话号码格式错误')
+  if (!item.directory && !number(item.area)) throw Error('种植面积须大于 0，最多两位小数')
+  if (item.phone && !phone(item.phone)) throw Error('电话号码格式错误')
   item.needsUpdate=false
  } else if (type === 'articles') { required(item, ['name', 'body', 'status']); images(item, 1); if (!['发布', '下架'].includes(item.status)) throw Error('资讯状态无效') }
  else if (type === 'experts') { required(item, ['name', 'specialty']); if (!item.phone && !item.wechat) throw Error('电话与微信至少填写一项'); if (item.phone && !phone(item.phone)) throw Error('联系电话格式不正确') }
@@ -98,6 +98,7 @@ const api = {
   const data = db(); const item = clone(values); const old = (data[type] || []).find(r => r.id === item.id)
   if (type === 'sales') { if (old && old.owner !== current(data).id) throw Error('只能编辑本人的出售信息'); if (old && old.status === '已完成') throw Error('已完成信息不可修改') }
   else { admin(data); if (!['products', 'lands', 'articles', 'experts', 'categories'].includes(type)) throw Error('此类型不可编辑') }
+  if(type==='lands') item.directory=old?.directory
   delete item.ownerGrades
   validate(type, item, data); item.id = item.id || stamp()
   if (type === 'sales') Object.assign(item, { grades: old?.grades, batchSource: old?.batchSource, enteredBy: old?.enteredBy, version: old ? (old.version || 1)+1 : 1, owner: current(data).id, status: old ? old.status : '待联系', createdAt: old ? old.createdAt : date(), updatedAt: date() })

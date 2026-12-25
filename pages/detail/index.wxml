@@ -6,12 +6,17 @@
  <block wx:elif="{{type === 'lands'}}">
    <view class="panel section">
      <view class="field-row"><text class="field-name">区县</text><text class="field-value">{{item.region[2]}}</text></view>
-     <view class="field-row"><text class="field-name">经营主体</text><text class="field-value">{{item.operator}}</text></view>
-     <view class="field-row"><text class="field-name">种植面积</text><text class="field-value">{{item.area}} 亩</text></view>
-     <view class="field-row"><text class="field-name">主要联系人</text><text class="field-value">{{item.contact}}</text></view>
-     <view class="field-row" bindtap="call"><text class="field-name">电话</text><text class="link">{{item.phone}}</text></view>
+     <view class="field-row"><text class="field-name">经营主体</text><text class="field-value">{{item.operator || '暂未提供'}}</text></view>
+     <view class="field-row"><text class="field-name">种植面积</text><text class="field-value">{{item.directory ? (item.area || '暂未提供') : item.area + ' 亩'}}</text></view>
+     <view class="field-row"><text class="field-name">主要联系人</text><text class="field-value">{{item.contact || '暂未提供'}}</text></view>
+     <view class="field-row"><text class="field-name">电话</text><text wx:if="{{item.phone}}" class="link" bindtap="call">{{item.phone}}</text><text wx:else class="field-value">暂未提供</text></view>
+     <view wx:if="{{item.directory.remark}}" class="field-row"><text class="field-name">备注</text><text class="field-value">{{item.directory.remark}}</text></view>
    </view>
-   <button class="btn section" bindtap="call">联系基地</button>
+   <view class="base-source" wx:if="{{item.directory}}">
+     <view wx:if="{{item.directory.source}}">资料来源　{{item.directory.source}} {{item.directory.date}}</view>
+     <view wx:if="{{item.illustrated}}">AI 生成种植示意图</view>
+   </view>
+   <button wx:if="{{item.phone}}" class="btn section" bindtap="call">联系基地</button>
  </block>
  <block wx:elif="{{type === 'experts'}}"><view class="section-title section">{{item.specialty}}</view><view class="body-text section">{{item.description || '暂无个人简介'}}</view><view class="panel section"><view wx:if="{{item.phone}}" class="field-row"><text>联系电话</text><text>{{item.phone}}</text></view><view wx:if="{{item.wechat}}" class="field-row"><text>微信号</text><text>{{item.wechat}}</text></view></view><view class="button-row"><button wx:if="{{item.phone}}" class="btn" bindtap="call">拨打电话</button><button wx:if="{{item.wechat}}" class="btn ghost" bindtap="copy">复制微信号</button></view></block>
  <block wx:else><view class="muted section">天冬智选 · {{item.date}}</view><view class="notice" wx:if="{{item.summary}}">{{item.summary}}</view><view class="body-text section">{{item.body}}</view><image wx:for="{{item.bodyImages}}" wx:key="*this" src="{{item}}" mode="widthFix" style="width:100%;margin-top:24rpx;border-radius:16rpx" data-src="{{item}}" bindtap="preview"/></block>
