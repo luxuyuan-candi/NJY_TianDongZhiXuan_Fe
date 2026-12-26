@@ -10,10 +10,10 @@
   <page-state loading="{{loading}}" error="{{error}}" bindretry="retry"/>
   <block wx:if="{{!loading && !error}}">
     <view class="panel quote-card">
-      <view class="row quote-head"><text>收购等级</text><text>参考价（元 / 公斤）</text></view>
+      <view class="row quote-head"><text>收购等级</text><text>参考价（元 / 斤）</text></view>
       <view class="row quote-row" wx:for="{{values}}" wx:key="index">
         <view><text class="quote-num">{{index+1}}</text>{{index+1}} 级</view>
-        <input wx:if="{{management}}" type="digit" maxlength="9" value="{{item}}" placeholder="请输入单价" disabled="{{saving || conflict}}" data-index="{{index}}" bindinput="input"/>
+        <input wx:if="{{management}}" type="digit" maxlength="10" value="{{item}}" placeholder="请输入单价" disabled="{{saving || conflict}}" data-index="{{index}}" bindinput="input"/>
         <text wx:else class="quote-value">{{item ? '¥ '+item : '—'}}</text>
       </view>
     </view>

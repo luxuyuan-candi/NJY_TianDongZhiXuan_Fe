@@ -51,7 +51,7 @@ Page({
     this.setData({saving:true,gradeError:''})
     try {
       const message = graded ? '修改后沿用原批号和二维码。' : '保存后生成四级批号和专属二维码。'
-      if (!await confirm('实收 '+summary.weight+' 公斤，合计 ¥'+summary.total+'。'+message)) return
+      if (!await confirm('实收 '+summary.weight+' 斤，合计 ¥'+summary.total+'。'+message)) return
       const data = await api.saveGrades(item.id,item.version,purchase.payload(summary.lines))
       this.showItem({...item,...data})
       toast(graded ? '分级已更新' : '分级已保存，批号已生成')

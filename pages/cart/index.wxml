@@ -13,9 +13,9 @@
 <view class="cart-main">
 <view class="card-title" style="margin-top:0" data-id="{{item.productId}}" bindtap="open">{{item.name}}</view>
 <view class="muted tiny">{{item.specName}}</view>
-<view class="price" style="font-size:30rpx">¥{{item.price}}<text class="unit">/公斤</text>
+<view class="price" style="font-size:30rpx">¥{{item.price}}<text class="unit">/斤</text>
 </view>
-<view class="muted tiny" style="margin-top:14rpx">数量（公斤）</view>
+<view class="muted tiny" style="margin-top:14rpx">数量（斤）</view>
 <view class="row" style="margin-top:10rpx">
 <quantity-stepper class="quantity-control" value="{{item.quantity}}" min="{{item.min}}" max="{{item.stock}}" data-id="{{item.id}}" bindchange="quantity" disabled="{{saving}}"/>
 <text class="link" data-id="{{item.id}}" bindtap="remove">删除</text>
@@ -23,7 +23,7 @@
 </view>
 </view>
 <view class="error-inline" wx:if="{{item.reason}}">{{item.reason}}，不计入合计</view>
-<view class="muted tiny" wx:else>起订 {{item.min}} 公斤 · 库存 {{item.stock}} 公斤</view>
+<view class="muted tiny" wx:else>起订 {{item.min}} 斤 · 库存 {{item.stock}} 斤</view>
 </view>
 <view wx:if="{{rows.length}}" class="cart-total">
 <view class="row">

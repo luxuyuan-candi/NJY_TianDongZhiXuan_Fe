@@ -5,7 +5,7 @@
     <view class="market-title">今日参考价</view>
     <swiper wx:if="{{prices.length}}" class="market-ticker" vertical autoplay circular interval="3000" duration="450" disable-touch>
       <swiper-item wx:for="{{prices}}" wx:key="index">
-        <view class="market-line">{{index+1}} 级<text class="market-value">¥{{item}}</text><text> / 公斤</text></view>
+        <view class="market-line">{{index+1}} 级<text class="market-value">¥{{item}}</text><text> / 斤</text></view>
       </swiper-item>
     </swiper>
     <view wx:else class="market-empty">{{quoteMessage}}</view>

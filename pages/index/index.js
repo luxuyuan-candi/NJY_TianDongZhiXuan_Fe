@@ -19,7 +19,7 @@ Page({
      if (key===this.priceKey) this.priceTimer=setTimeout(()=>this.refreshPrices(),60000)
    }
  },
- load() { return run(this, async () => { const [products, articles] = await Promise.all([api.list('products'),api.list('articles')]); this.setData({ products: products.map(p=>Object.assign(p,{priceLabel:Math.min(...p.specs.map(s=>Number(s.price))).toFixed(2)})), articles: articles.slice(0,2) }) }) },
+ load() { return run(this, async () => { const [products, articles] = await Promise.all([api.list('products'),api.list('articles')]); this.setData({ products: products.map(p=>Object.assign(p,{priceLabel:require('../../services/jin').minimumPrice(p.specs)})), articles: articles.slice(0,2) }) }) },
  navigate(e) { go(e.currentTarget.dataset.url) },
  open(e) { go('/pages/detail/index?type='+e.detail.type+'&id='+e.detail.id) },
  search() { go('/pages/search/index') }

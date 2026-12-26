@@ -16,7 +16,7 @@
         <view class="name">{{item.name}}</view>
         <view class="muted">{{item.specName}}</view>
         <view class="row subtotal">
-          <text class="muted">¥{{item.price}}/公斤 × {{item.quantity}} 公斤</text>
+          <text class="muted">¥{{item.price}}/斤 × {{item.quantity}} 斤</text>
           <text>¥{{item.amount}}</text>
         </view>
       </view>

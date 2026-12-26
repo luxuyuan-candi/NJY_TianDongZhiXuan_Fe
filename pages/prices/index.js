@@ -49,8 +49,8 @@ Page({
   async save() {
     const {management,loading,saving,day,values,version,conflict,error}=this.data
     if (!management || saving || loading || conflict || error) return
-    const bad=values.findIndex(v=>!/^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$/.test(v) || Number(v)<=0)
-    if (bad!==-1) return this.setData({formError:(bad+1)+' 级请填正数，最多六位整数、两位小数'})
+    const bad=values.findIndex(v=>!/^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2}5?)?$/.test(v) || Number(v)<=0 || Number(v)>499999.995)
+    if (bad!==-1) return this.setData({formError:(bad+1)+' 级请填正数，上限 499999.995 元/斤，最多两位小数或第三位为 5'})
     this.setData({saving:true,formError:''})
     try {
       if (!await confirm('保存 '+day+' 的四级参考价？该日期的价格会在当天公开展示。')) return

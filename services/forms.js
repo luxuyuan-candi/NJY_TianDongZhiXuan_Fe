@@ -1,6 +1,6 @@
 const field=(key,label,type='text',required=true,options=[])=>({key,label,type,required,options});
 module.exports={
- sales:{title:'发布出售信息',fields:[field('images','天冬实物图片','images'),field('category','天冬类型','select',true,['鲜天冬','干天冬']),field('name','种植户 / 联系人'),field('phone','联系电话','phone'),field('weight','预计重量（公斤）','number'),field('region','省 / 市 / 区县','region'),field('address','详细地址'),field('price','预售价（元/公斤）','number'),field('supplyDate','预计可供货日期','date')]},
+ sales:{title:'发布出售信息',fields:[field('images','天冬实物图片','images'),field('category','天冬类型','select',true,['鲜天冬','干天冬']),field('name','种植户 / 联系人'),field('phone','联系电话','phone'),field('weight','预计重量（斤）','number'),field('region','省 / 市 / 区县','region'),field('address','详细地址'),field('price','预售价（元/斤）','number'),field('supplyDate','预计可供货日期','date')]},
  products:{title:'商品资料',fields:[field('images','商品图片','images'),field('name','商品名称'),field('category','商品分类','select'),field('origin','产地'),field('status','上架状态','select',true,['上架','下架']),field('description','商品详情','textarea',false),field('parameters','商品参数','textarea',false),field('logistics','物流说明','textarea',false)]},
  categories:{title:'商品分类',fields:[field('name','分类名称'),field('description','分类说明','textarea',false)]},
  lands:{title:'种植基地',fields:[field('name','基地名称'),field('region','区县','region'),field('operator','经营主体'),field('area','种植面积（亩）','number'),field('contact','主要联系人'),field('phone','联系电话'),field('images','基地图片','images',false)]},

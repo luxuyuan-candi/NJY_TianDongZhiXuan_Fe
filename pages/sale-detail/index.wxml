@@ -4,9 +4,9 @@
 <view class="muted">发布于 {{item.createdAt}}</view><scroll-view scroll-x class="section" style="white-space:nowrap"><image wx:for="{{item.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" style="display:inline-block;width:420rpx;height:320rpx;border-radius:20rpx;margin-right:20rpx" data-src="{{item}}" bindtap="preview"/></scroll-view>
 <view class="summary">
 <view class="panel">
-<view class="metric">{{item.weight}}</view><text class="muted tiny">公斤 · 预计重量</text></view>
+<view class="metric">{{item.weight}}</view><text class="muted tiny">斤 · 预计重量</text></view>
 <view class="panel">
-<view class="metric">{{item.price}}</view><text class="muted tiny">元/公斤 · 预售价</text></view></view>
+<view class="metric">{{item.price}}</view><text class="muted tiny">元/斤 · 预售价</text></view></view>
 <view class="panel">
 <view class="field-row"><text class="field-name">联系人</text><text class="field-value">{{item.name}}</text></view>
 <view class="field-row"><text class="field-name">联系电话</text><text class="field-value">{{item.phone}}</text></view>
@@ -31,14 +31,14 @@
         <text class="recorder-name">{{recorder}}</text>
         <text wx:if="{{!graded}}" class="auto-badge">自动带出</text>
       </view>
-      <view wx:if="{{management}}" class="grade-caption">{{editing ? '没有收购的等级可留空，按 0 公斤计算。' : (item.status === '已撤回' ? '已撤回，暂停扫码查看。' : '点击批号复制，点击二维码查看追溯码。')}}</view>
-      <view class="grade-grid grade-head"><text>等级</text><text>重量 (kg)</text><text>元/kg</text><text>小计 (元)</text></view>
+      <view wx:if="{{management}}" class="grade-caption">{{editing ? '重量按 0.02 斤的倍数填写，未收购的等级可留空。' : (item.status === '已撤回' ? '已撤回，暂停扫码查看。' : '点击批号复制，点击二维码查看追溯码。')}}</view>
+      <view class="grade-grid grade-head"><text>等级</text><text>重量 （斤）</text><text>元/斤</text><text>小计 (元)</text></view>
       <view class="grade-line" wx:for="{{summary.lines}}" wx:key="grade" wx:for-item="line">
         <view class="grade-grid">
           <text class="level {{line.grade===4 ? 'four' : ''}}">{{line.grade}} 级</text>
           <block wx:if="{{editing}}">
-            <input type="digit" maxlength="9" value="{{line.weight}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="weight" bindinput="inputGrade"/>
-            <input type="digit" maxlength="9" value="{{line.price}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="price" bindinput="inputGrade"/>
+            <input type="digit" maxlength="10" value="{{line.weight}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="weight" bindinput="inputGrade"/>
+            <input type="digit" maxlength="10" value="{{line.price}}" placeholder="0.00" disabled="{{saving}}" data-index="{{index}}" data-field="price" bindinput="inputGrade"/>
           </block>
           <block wx:else><text>{{line.weight}}</text><text>{{line.price}}</text></block>
           <text>{{line.amount}}</text>
@@ -51,7 +51,7 @@
         </view>
       </view>
       <view class="totals">
-<view>实收重量 (kg)<text>{{summary.weight}}</text></view>
+<view>实收重量 （斤）<text>{{summary.weight}}</text></view>
 <view>收购合计 (元)<text>¥{{summary.total}}</text></view></view>
       <view class="source" wx:if="{{sourceChanged}}">首次分级时的供货信息<view>{{item.batchSource.name}} · {{item.batchSource.category}} · {{item.batchSource.supplyDate}}</view>
         <view>{{item.batchSource.region[0]}}{{item.batchSource.region[1]}}{{item.batchSource.region[2]}}{{item.batchSource.address}}</view>
@@ -69,7 +69,7 @@
 </block></block></block></view>
 <view wx:if="{{qr && management}}" class="qr-mask" bindtap="closeQr" catchtouchmove="stopTap">
   <view class="qr-sheet" catchtap="stopTap">
-    <view class="qr-title">{{qr.grade}} 级 · {{qr.weight}} 公斤</view>
+    <view class="qr-title">{{qr.grade}} 级 · {{qr.weight}} 斤</view>
     <view class="qr-subtitle">微信扫一扫，查看批次详情</view>
     <view class="qr-box">
       <image wx:if="{{qrState !== 'error'}}" src="{{qr.qrUrl}}" mode="aspectFit" data-number="{{qr.batchNo}}"
